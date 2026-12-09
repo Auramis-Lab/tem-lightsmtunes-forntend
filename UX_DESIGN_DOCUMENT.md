@@ -2,7 +2,7 @@
 
 **Application:** Lights & Tunes (AI Film & Audio Studio)  
 **Platform:** Responsive Web Application (React + TypeScript + Tailwind CSS v4 + Express + Firebase Auth & Firestore + Gemini AI)  
-**Document Scope:** Design concepts & visual language, design tokens & themes, reusable UX patterns, complete screen-by-screen control inventory (all 13 screens), and full end-to-end user action manual.
+**Document Scope:** Design concepts & visual language, design tokens & themes, reusable UX patterns, complete screen-by-screen control inventory (all 14 screens + global modals), and full end-to-end user action manual.
 
 ---
 
@@ -13,10 +13,11 @@ Lights & Tunes breaks away from cluttered, neon-saturated AI tools by treating g
 
 ### 1.2 Unified Asset Vocabulary (Shots → Scenes → Takes → Cut)
 Every workflow uses a consistent, filmmaker-native taxonomy rather than generic "files" or "prompts":
-- **Shot (`Image · Shot`)**: Still visual frame generated via AI or uploaded as a plate.
-- **Scene (`Video · Scene`)**: Animated motion sequence generated from text or anchored to a Shot start frame.
+- **Shot (`Image · Shot`)**: Still visual frame generated via AI (optionally guided by attached reference images or prompt documents) or uploaded as a plate.
+- **Scene (`Video · Scene`)**: Animated motion sequence generated in **Image-to-Video** mode (anchored to a **Start Image** and optional **End Image**) or **Text-to-Video** mode.
 - **Take (`Audio · Take`)**: Voiceover narration, foley/SFX burst, or stereo music bed normalized to `-14 LUFS`.
 - **Cut (`Timeline · Cut`)**: Multi-track assembly combining `T1` (Text/Captions), `V1` (Visual Shots/Scenes), `A1` (Voice/SFX), and `A2` (Music Bed), finished via free CPU master export.
+- **Upfront Naming & Inline Renaming**: Every Shot, Scene, and Take can be named before generation (optional name field) and renamed later anywhere via the shared inline pencil control (`InlineRename`), syncing immediately across studios, Project Space, Dashboard, Timeline clips, and Cloud Firestore.
 
 ### 1.3 Transparent Compute Accounting
 Rather than opaque token credits, AI generation costs are expressed in real **compute-seconds** calibrated against a standard `L40S ×1` GPU baseline:
@@ -73,7 +74,11 @@ Users can switch between three complete studio themes in **Settings → Studio A
     5. **Footer**: Clickable **Compute Left** progress card (`HH:MM:SS` + % bar → Compute Usage) and clickable **User Profile footer card** (Avatar/Initials, Display Name, `@handle`, right chevron → Creator Profile).
   - **Sticky Top Header (`64px`)**:
     - Global search input (or contextual page title), conditional live `N generating` pulse pill (→ Jobs Queue), clickable compute clock pill (→ Compute Usage), and screen-specific primary action buttons.
-- **Feedback Pattern**: Non-blocking bottom-right inverse toast banner (`3.2s` auto-dismiss) confirms every creation, save, handoff, or admin action without browser alerts.
+- **Feedback Pattern**: Non-blocking bottom-right inverse toast banner (`3.2s` auto-dismiss) confirms every creation, save, rename, handoff, or admin action without browser alerts.
+- **Shared Production Chrome**:
+  - **Choose Project / Start New Project Modal (`ProjectPickerModal`)**: Mounted globally; opens when launching a creation tool from the Dashboard (or clicking `+ New` in any AI Studio header) so creators pick an existing project or start a brand-new production (`Commercials`, `Music Videos`, `Social Reels`, `Product Shots`, or `Game Video`).
+  - **Studio Destination Switcher (`DestinationPicker`)**: Embedded in the stage header of Image, Video, and Audio Studios (`Project:` dropdown + `+ New` button) to switch active projects or start a new one without leaving the tool.
+  - **Inline Rename (`InlineRename`)**: Pencil-triggered inline edit control (`Enter` to save, `Esc` to cancel) used across Dashboard Recent Creations, Project Space, all three AI Studios, and the Timeline Media Bin.
 
 ---
 
@@ -153,16 +158,23 @@ Users can switch between three complete studio themes in **Settings → Studio A
 ---
 
 ### Screen 4: AI Image Generation Studio (`AIImageStudioScreen`)
-**Purpose:** Generate cohesive 4-variation visual Shots, upload local plates, apply inpainting edits, run 4× upscales, and hand off shots to Video or Timeline.
+**Purpose:** Generate cohesive 4-variation visual Shots (with optional reference images and prompt document attachments), upload local plates, apply inpainting edits, run 4× upscales, and hand off shots to Video or Timeline.
 - **Header Controls**:
   - **Modality Switcher**: `Image · Shot` (active), `Video · Scene`, `Audio · Take`.
   - `Timeline` button.
 - **Left Control Panel**:
   - `Create Shot` / `Upload Plate` segmented toggle.
-  - **Upload Plate Mode**: `Choose Image File` button opening a native image picker that saves the plate into the active project.
+  - **Upload Plate Mode**: Optional `Shot Name` input + `Choose Image File` button opening a native image picker that saves the plate into the active project.
   - **Create Shot Mode**:
+    - `Shot Name` optional upfront naming input (defaults to sequential `Shot 01 · [Style]` if blank).
     - **AI Image Model Radio Cards**: `FLUX.2-klein-4B` (`L4 ×0.5`), `HiDream-I1-Full` (`L40S ×1`), `Qwen-Image` (`L40S ×1`).
-    - `Shot Prompt` textarea + `Enhance` button (calls `POST /api/ai/enhance-prompt` using Gemini).
+    - `Shot Prompt` composer box:
+      - `Enhance` button (calls `POST /api/ai/enhance-prompt` using Gemini).
+      - Bottom-left **`+`** attachment icon button opening an anchored popover menu with three actions:
+        1. **Attach Reference Image** (PNG, JPG, or WebP from device, up to 4 per prompt).
+        2. **Attach Prompt Document** (TXT, MD, JSON, CSV, PDF, or DOCX attached cleanly as a removable `Prompt Doc` chip without inserting or overwriting text in the Shot Prompt box).
+        3. **Pick Project Shot** (opens a modal to attach an existing shot from the active project as a visual reference).
+      - Removable thumbnail/document attachment chips inside the top of the prompt composer and a `Clear` action when attachments are present.
     - `Exclude from Shot` negative prompt input.
     - **Visual Style Multi-Select Chips**: `Commercial Macro`, `35mm Film`, `Editorial Clean`, `Golden Hour`, `Studio Key`, `Wet Asphalt`.
     - **Aspect Ratio Buttons**: `16:9`, `9:16`, `1:1`, `4:3` (dynamically updates output pixel resolution readout).
@@ -170,33 +182,38 @@ Users can switch between three complete studio themes in **Settings → Studio A
     - Live compute estimate readout (`activeSec × tier = total sec`).
     - `Generate Shot (4 Variations)` primary CTA.
 - **Right Live Preview Stage**:
-  - High-res shot preview canvas with specs badge.
+  - Stage top bar with inline rename (`InlineRename`) on the active shot title + `DestinationPicker` (`Project:` dropdown & `+ New` button).
+  - High-res shot preview canvas with specs badge (or clean empty stage state for brand-new projects).
   - **Inpaint Drawer** (toggled by `Inpaint / Edit`): Masked edit prompt input + `Apply Inpaint` button.
-  - **Stage Action Toolbar**: `Inpaint / Edit`, `Animate to Scene` (sets shot as Video Start Frame Anchor & navigates to Video Studio), `Upscale 4×` (dispatches a `B300 ×6` upscale job), and `Send to Timeline`.
-- **Project Shots & Variations Filmstrip**:
-  - 4-column thumbnail grid; clicking any shot loads it onto the Preview Stage.
+  - **Stage Action Toolbar**: `Inpaint / Edit`, `Animate to Scene` (sets shot as Video Start Image & navigates to Video Studio), `Upscale 4×` (dispatches a `B300 ×6` upscale job), and `Send to Timeline`.
+- **Project Shots Filmstrip**:
+  - 4-column thumbnail grid strictly scoped to the active project; clicking any shot loads it onto the Preview Stage, and each card supports inline renaming via pencil icon.
+- **Pick Reference Shot Modal**:
+  - Grid of existing shots in the active project for attaching a visual reference via the Shot Prompt `+` menu.
 
 ---
 
 ### Screen 5: AI Video Generation Studio (`AIVideoStudioScreen`)
-**Purpose:** Animate anchored Shots or text prompts into HDR10 cinematic motion Scenes with real-time compute-second pricing math.
+**Purpose:** Animate Start/End image frames (`Image-to-Video`) or pure text prompts (`Text-to-Video`) into HDR10 cinematic motion Scenes with real-time compute-second pricing math.
 - **Header Controls**: Modality Switcher (`Video · Scene` active) + `Timeline` button.
 - **Left Control Panel**:
   - `Image-to-Video` / `Text-to-Video` mode toggle.
-  - **Start & End Image Upload Slots** (`Image-to-Video` mode): Side-by-side **Start Image** and optional **End Image** keyframe cards with direct device upload (`Upload`), project shot picker (`Shots`), preview thumbnails, and clear controls.
+  - `Scene Name` optional upfront naming input.
+  - **Start & End Image Upload Slots** (`Image-to-Video` mode): Side-by-side **Start Image** and optional **End Image** keyframe cards, each supporting direct device upload (`Upload`, automatically saved to project shots), picking an existing project shot (`Shots`), instant thumbnail preview, and quick clear (`×`) controls.
   - **AI Video Model Selector**: `Wan2.2` (`A100 ×2`), `LTX-2.5` (`L40S ×1`), `LongCat-Video` (`B300 ×6`).
   - `Motion & Scene Direction` textarea.
   - **Camera Motion Single-Select Chips**: `Low Tracking Dolly`, `180° Orbital Push`, `Slow Macro Pan`, `Handheld Sprint`, `Crane Reveal`, `Locked Tripod`.
-  - **Frame Rate Buttons**: `24fps`, `30fps`, `60fps`.
-  - **Resolution Buttons**: `720p`, `1080p`, `2K`, `4K` (hardware-gated: `4K` requires `LongCat-Video`, `2K` locked on `LTX-2.5`).
+  - **Frame Rate Row** (full-width 3-column grid): `24fps`, `30fps`, `60fps`.
+  - **Resolution Row** (full-width 4-column grid, `whitespace-nowrap`): `720p`, `1080p`, `2K`, `4K` with an inline model hint for hardware-gated tiers (`4K` requires `LongCat-Video`, `2K` locked on `LTX-2.5`).
   - `HDR10 10-bit Master` switch toggle.
   - `Scene Duration` slider (`2s`–`10s`).
   - Live formula bar (`Est. activeSec × tier = compute-sec`) + `Generate Scene` primary CTA.
 - **Right Video Player Stage**:
-  - Cinematic preview viewport with animated playback motion, centered Play/Pause button, bottom transport bar (Play/Pause, live timecode, interactive scrubber slider, total duration).
+  - Stage top bar with inline rename (`InlineRename`) on the active scene + `DestinationPicker` (`Project:` switcher & `+ New` button).
+  - Cinematic preview viewport with animated playback motion, centered Play/Pause button, bottom transport bar (Play/Pause, live timecode, interactive scrubber slider, total duration), or clean empty stage state for brand-new projects.
   - **Stage Action Toolbar**: `Extend +4s` (queues continuation scene), `Generate Foley Take` (navigates to Audio Studio), `Send to Timeline` (adds clip & opens Timeline).
-- **Generated Scenes Filmstrip**: 4-column scene cards with duration pills; clicking loads into monitor.
-- **Select Start Frame Anchor Modal**: 2-column grid of all project shots to swap the start frame.
+- **Generated Scenes Filmstrip**: 4-column scene cards strictly scoped to the active project with duration pills and inline rename pencils; clicking loads a scene into the monitor.
+- **Select Start / End Frame Modal**: 2-column grid of all project shots to assign either the **Start Image** or **End Image** slot, plus an `"Upload from device instead"` shortcut.
 
 ---
 
@@ -205,6 +222,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
 - **Header Controls**: Modality Switcher (`Audio · Take` active) + `Timeline` button.
 - **Left Control Panel**:
   - **Sub-Mode Switcher**: `Voice & Clone`, `SFX & Foley`, `Music Bed`.
+  - `Take Name` optional upfront naming input.
   - **Voice Profile Section** (`Voice & Clone` only): Voice dropdown (`Maya Narrator`, `Studio Announcer`, plus user-cloned voices) + `Clone Voice` button (opens Clone Custom Studio Voice modal).
   - **Audio Engine Readout**: Dynamically reflects active model & tier (`Qwen3-TTS` `L4 ×0.5`, `Stable Audio 3.0` `L40S ×1`, `ACE-Step 1.5` `L40S ×1`).
   - `Narration Script` / `Sound & Acoustic Prompt` textarea + `Import WAV` file picker button.
@@ -212,11 +230,12 @@ Users can switch between three complete studio themes in **Settings → Studio A
   - Mastering spec badges (`48 kHz · 24-bit`, `-14.0 LUFS`).
   - `Generate [Mode] Take` primary CTA (calls `POST /api/ai/tts` in Voice mode for playable WAV audio; falls back cleanly to Web Audio synth).
 - **Right Interactive Waveform Stage**:
-  - 48-bar clickable waveform visualizer with animated playhead cursor.
+  - Stage top bar with inline rename (`InlineRename`) on the active take + `DestinationPicker` (`Project:` switcher & `+ New` button).
+  - 48-bar clickable waveform visualizer with animated playhead cursor (or clean empty stage state for brand-new projects).
   - Transport bar: `Play / Pause` button (plays WAV or Web Audio synth), `Restart` button, live timecode (`00:00.0 / duration`), peak & stereo readouts.
   - Quoted script/prompt reference box.
   - **Action Toolbar**: `Normalize -14 LUFS`, `Download WAV`, `Send to Timeline`.
-- **Project Audio Takes Strip**: 2-column list of project takes with icon badges (`mic`, `waves`, `music_note`); clicking loads take into waveform player.
+- **Project Audio Takes Strip**: 2-column list of active-project takes with icon badges (`mic`, `waves`, `music_note`) and inline rename pencils; clicking loads a take into the waveform player.
 - **Clone Custom Studio Voice Modal**: `Voice Profile Name` input, reference verification note, `Cancel`, and `Save Voice Profile`.
 
 ---
@@ -228,7 +247,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
   - `Undo`, `Redo`, and `Split` (splits selected clip at playhead) buttons.
   - `1080p · fps` badge and `Export Cut` primary CTA (→ Export Settings).
 - **Upper 3-Pane Workspace**:
-  - **Left Pane — Media Bin**: `Upload` file button, filter tabs (`All`, `Shots`, `Scenes`, `Takes`), scrollable media list with `+` add-to-timeline buttons.
+  - **Left Pane — Media Bin**: `Upload` file button, filter tabs (`All`, `Shots`, `Scenes`, `Takes`), scrollable media list with inline rename (`InlineRename`) and `+` add-to-timeline buttons.
   - **Center Pane — Program Monitor**: Real-time visual preview rendering the active `V1` clip with live CSS `Scale`, `Opacity`, `Rotation`, and `Color LUT` transforms, plus burned-in `T1` caption overlay. Transport bar with live timecode, `Skip Start`, `Play / Pause`, and `Skip End`.
   - **Right Pane — Clip Inspector**: Selected clip summary, `Delete` trash icon, tabs (`Transform`, `Speed`, `Audio`):
     - *Text clips (`T1`)*: `Caption Copy` live text input.
@@ -337,26 +356,28 @@ Users can switch between three complete studio themes in **Settings → Studio A
 1. **Launch on the Landing Screen**: Click **Continue with Google** to sign in with your Google account and enable automatic Cloud Firestore syncing, or click **Enter Studio Workspace** / **Preview Studio** to explore immediately with seeded studio media.
 2. **Invite Gate Flow (Optional)**: Switch to the **Sign Up** tab and submit without an invite code (or click **Open Invite Gate →**) to visit the **Pending Approval** screen. Click one of the active hint chips (`STUDIO-7F3K` or `REEL-2026-VIP`) and click **Redeem Code** to unlock your studio seat and receive bonus compute hours in your ledger.
 
-### 4.2 Managing Projects on the Dashboard
-1. **Inspect Active Project**: The **Active Project Focus Banner** displays *Autumn Sneaker Launch* by default. Use the **All Assets / Shots / Scenes / Takes** tabs to browse its media.
-2. **Switch or Create Projects**: Filter the **Recent Projects** grid by category (`Commercials`, `Social Reels`, etc.) or use the top search bar. Click any project card to make it active, or click **New Project** in the top bar, choose a name, aspect ratio, frame rate, and category, and click **Create Project**.
+### 4.2 Starting & Managing Projects on the Dashboard
+1. **Launch Any Creation Tool**: Click **Generate Shot**, **Animate Scene**, **Voice, SFX & Music**, or **Multi-Track Cut** on the Dashboard Launchpad to open the **Choose Project** popup modal. Select an existing project or switch to **Start New Project** (supporting `Commercials`, `Music Videos`, `Social Reels`, `Product Shots`, and `Game Video`) to open a fresh empty studio canvas.
+2. **Browse & Open Project Spaces**: Use **Jump Back In** for recent productions, filter **Recent Creations** across all projects (`All / Shots / Scenes / Takes`), or filter **All Projects** by category (including `Game Video`) and click any project card to enter its dedicated **Project Space**.
+3. **Rename Anything Anytime**: Click the pencil icon next to any Shot, Scene, or Take title in Recent Creations, Project Space, any AI Studio, or the Timeline Media Bin to rename it inline.
 
 ### 4.3 Creating Visual Shots (AI Image Studio)
-1. Navigate to **Create · Shots** in the left rail (or click **Shot** under Quick Generate).
-2. Select an AI model (`FLUX.2-klein-4B`, `HiDream-I1-Full`, or `Qwen-Image`).
-3. Write or refine your prompt—optionally click **Enhance** to enrich lens and lighting details with Gemini.
+1. Launch **Generate Shot** from the Dashboard (choosing or creating a project) or switch to **Image · Shot** in the header (use the `Project:` dropdown or `+ New` button anytime to change destination).
+2. Optionally enter a **Shot Name** and select an AI model (`FLUX.2-klein-4B`, `HiDream-I1-Full`, or `Qwen-Image`).
+3. Write your **Shot Prompt**—click the **`+`** icon inside the bottom-left of the Shot Prompt box to **Attach Reference Image** (up to 4), **Attach Prompt Document** (displayed cleanly as an attachment chip without inserting text into the Shot Prompt box), or **Pick Project Shot**. Optionally click **Enhance** to enrich lens and lighting details with Gemini.
 4. Pick visual style chips, aspect ratio, and seed, review the live compute estimate, and click **Generate Shot (4 Variations)**.
-5. Inspect the result on the stage, try **Inpaint / Edit** or **Upscale 4×**, or click **Animate to Scene** to carry that exact shot directly into the Video Studio as your start frame. *(Alternatively, switch to **Upload Plate** to import an image from your device.)*
+5. Inspect or rename the shot on the stage, try **Inpaint / Edit** or **Upscale 4×**, or click **Animate to Scene** to carry that exact shot directly into the Video Studio as your **Start Image**. *(Alternatively, switch to **Upload Plate** to import an image from your device.)*
 
 ### 4.4 Animating Motion Scenes (AI Video Studio)
-1. In **Create · Scenes**, attach a **Start Image** (and optional **End Image**) by uploading from your device or picking a project shot in **Image-to-Video** mode, or switch to **Text-to-Video**.
-2. Choose a video model (`Wan2.2`, `LTX-2.5`, or `LongCat-Video`), pick a camera motion chip, frame rate, resolution (`4K` unlocks on `LongCat-Video`), toggle **HDR10**, and drag the **Scene Duration** slider while watching the real-time compute formula update.
-3. Click **Generate Scene**. Preview the scene using the player's Play/Pause and timeline scrubber, click **Extend +4s**, jump to **Generate Foley Take**, or click **Send to Timeline**.
+1. In **Video · Scene**, optionally enter a **Scene Name** and choose **Image-to-Video** or **Text-to-Video**.
+2. In **Image-to-Video** mode, attach a **Start Image** and optional **End Image** by uploading directly from your device (`Upload`) or picking an existing project shot (`Shots`).
+3. Choose a video model (`Wan2.2`, `LTX-2.5`, or `LongCat-Video`), pick a camera motion chip, frame rate (`24fps`/`30fps`/`60fps`), resolution (`720p`/`1080p`/`2K`/`4K`, with `4K` unlocking on `LongCat-Video`), toggle **HDR10**, and drag the **Scene Duration** slider while watching the real-time compute formula update.
+4. Click **Generate Scene**. Preview or rename the scene using the player controls, click **Extend +4s**, jump to **Generate Foley Take**, or click **Send to Timeline**.
 
 ### 4.5 Designing Voiceovers, SFX & Music (AI Audio Studio)
-1. In **Create · Audio**, choose **Voice & Clone**, **SFX & Foley**, or **Music Bed**.
+1. In **Audio · Take**, choose **Voice & Clone**, **SFX & Foley**, or **Music Bed**, and optionally enter a **Take Name**.
 2. For Voiceover, pick a **Voice Profile** (or click **Clone Voice** to register a custom vocal profile), edit the narration script, choose a delivery tone, and click **Generate Voice & Clone Take** to synthesize playable audio via Gemini TTS.
-3. Click the **Play** button or click anywhere along the 48-bar waveform to audition the take. Use **Normalize -14 LUFS**, **Download WAV**, or **Send to Timeline** to place it onto track `A1` or `A2`.
+3. Click the **Play** button or click anywhere along the 48-bar waveform to audition the take, rename it inline if desired, and use **Normalize -14 LUFS**, **Download WAV**, or **Send to Timeline** to place it onto track `A1` or `A2`.
 
 ### 4.6 Assembling & Finishing in the Timeline Editor
 1. Open **Timeline Editor** from the sidebar or any studio toolbar.
