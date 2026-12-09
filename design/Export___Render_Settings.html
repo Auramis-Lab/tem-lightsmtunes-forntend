@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — Export &amp; Render Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-page-margin py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../timeline-editor/TimelineEditor.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Timeline</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Export &amp; Render — Autumn Sneaker Launch</h1>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1 Shot · 2 Scenes · 3 Takes · 00:30</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../timeline-editor/TimelineEditor.html" class="inline-flex items-center justify-center px-4 py-2 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancel</span>
+        </a>
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="startRender()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm transition-colors duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ios_share</span>
+          <span id="render-cta-label" class="font-label text-label-lg" data-design-text-token="label-lg">Start Render</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Export Workspace -->
+    <main class="flex-1 p-page-margin max-w-[1200px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left Column: Cut Preview & Output Estimates (5 cols) -->
+      <section aria-label="Export preview and summary" class="lg:col-span-5 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+        <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmqI5bpLIuuLHMq1eKAi7PGvYLJNP5QJAX34AG22k4m3CrFqqbppYKnIIC6kC-eLpqOSKtuM3fKrmBcZo9P872N83NoEsKFHNRXPnJA8ZrPkiir7Te4Ht3zci0CoEbFL6juW3EdyGiVlh_Ui8TWPSx-PhK4C4v4IeAz0iN0DxFJSg3GVARU1Dk8WeWR--cSWi4oh5lIbjiwDhzjBZRb1wVYmWKNI5REp8mERNv6FFLVAgHtRS4_Te9VRy3ESONpw" alt="Export cut preview frame" class="w-full h-full object-cover" data-stitch-original-src="af4eed8ead943213===../../images/scene_rooftop_runner.jpg">
+          <div class="absolute bottom-3 inset-x-0 flex justify-center pointer-events-none">
+            <span class="font-title text-title-md bg-inverse-surface/85 text-inverse-on-surface px-3 py-1 rounded shadow-sm" data-design-text-token="title-md">BUILT FOR DAWN MILES</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Autumn_Sneaker_Launch_v3.mp4</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Ready to render with burned-in captions and normalized Takes.</p>
+        </div>
+
+        <!-- Output Specs Table -->
+        <div class="rounded-md bg-surface-container-low border border-outline-variant/80 p-gutter-md flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Target Preset</span>
+            <span id="summary-preset" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">YouTube / Web (16:9)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Resolution &amp; Rate</span>
+            <span id="summary-res" class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">3840 × 2160 · 24fps</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Estimated Size</span>
+            <span id="summary-size" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">64.8 MB · ~18s render</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Audio Loudness</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">-14.0 LUFS · Stereo</span>
+          </div>
+        </div>
+
+        <!-- Render Progress Bar (Visible during render) -->
+        <div id="render-progress-box" class="hidden flex-col gap-1.5 pt-1">
+          <div class="flex items-center justify-between">
+            <span id="render-status-text" class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Rendering Frames...</span>
+            <span id="render-percent-text" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">42%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+            <div id="render-bar" class="h-full w-2/5 rounded-full bg-primary"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Delivery Presets & Encoding Settings (7 cols) -->
+      <section aria-label="Encoding and delivery settings" class="lg:col-span-7 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-xl">
+
+        <!-- Social & Delivery Presets -->
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Delivery Presets</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <article onclick="selectPreset(&#39;YouTube / Web (16:9)&#39;, &#39;3840 × 2160 · 24fps&#39;, &#39;64.8 MB · ~18s render&#39;, this)" class="preset-card p-3.5 rounded-lg border-2 border-primary bg-primary-soft/30 text-left flex items-start justify-between gap-2 cursor-pointer">
+              <div class="flex flex-col gap-0.5">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">YouTube / Web</h3>
+                <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">16:9 · 4K · MP4 H.264</p>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+            </article>
+
+            <article onclick="selectPreset(&#39;TikTok / Reels (9:16)&#39;, &#39;1080 × 1920 · 60fps&#39;, &#39;38.4 MB · ~12s render&#39;, this)" class="preset-card p-3.5 rounded-lg border border-outline-variant bg-surface-container-low hover:border-primary text-left flex items-start justify-between gap-2 cursor-pointer">
+              <div class="flex flex-col gap-0.5">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TikTok / Reels</h3>
+                <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">9:16 · 1080p · 60fps</p>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">smartphone</span>
+            </article>
+
+            <article onclick="selectPreset(&#39;Instagram Feed (4:5)&#39;, &#39;1080 × 1350 · 30fps&#39;, &#39;28.2 MB · ~10s render&#39;, this)" class="preset-card p-3.5 rounded-lg border border-outline-variant bg-surface-container-low hover:border-primary text-left flex items-start justify-between gap-2 cursor-pointer">
+              <div class="flex flex-col gap-0.5">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Instagram Feed</h3>
+                <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">4:5 · 1080p · 30fps</p>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">crop_portrait</span>
+            </article>
+
+            <article onclick="selectPreset(&#39;ProRes Master (16:9)&#39;, &#39;3840 × 2160 · 24fps&#39;, &#39;412.0 MB · ~28s render&#39;, this)" class="preset-card p-3.5 rounded-lg border border-outline-variant bg-surface-container-low hover:border-primary text-left flex items-start justify-between gap-2 cursor-pointer">
+              <div class="flex flex-col gap-0.5">
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">ProRes Master</h3>
+                <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">16:9 · 4K · MOV 422</p>
+              </div>
+              <span class="material-symbols-outlined text-[20px] text-on-surface-variant">high_quality</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Format, Resolution, Frame Rate -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg pt-gutter-md border-t border-outline-variant/60">
+          <div class="flex flex-col gap-1.5">
+            <label for="codec-select" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Format &amp; Codec</label>
+            <select id="codec-select" class="rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+              <option>MP4 (H.264)</option>
+              <option>MP4 (HEVC / H.265)</option>
+              <option>MOV (ProRes 422)</option>
+              <option>OGV (Godot 4.3 Theora)</option>
+              <option>WebM (VP9)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="res-select" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Resolution</label>
+            <select id="res-select" class="rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+              <option>4K (2160p)</option>
+              <option>1080p Full HD</option>
+              <option>720p Web</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="fps-select" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Frame Rate</label>
+            <select id="fps-select" class="rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+              <option>24 fps (Cinema)</option>
+              <option>30 fps (Standard)</option>
+              <option>60 fps (Smooth)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Audio & Captions Options -->
+        <div class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant/60">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Captions &amp; Audio Stems</h3>
+
+          <label class="flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80 cursor-pointer">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Burn in Auto Captions (T1 Track)</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Renders stylized captions directly onto the exported video</span>
+            </div>
+            <input type="checkbox" checked class="w-4 h-4 rounded text-primary border-outline focus:ring-primary">
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80 cursor-pointer">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Export Separate Audio Stems (Takes)</span>
+              <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Includes isolated WAV stems for Voiceover, SFX, and Music Bed</span>
+            </div>
+            <input type="checkbox" class="w-4 h-4 rounded text-primary border-outline focus:ring-primary">
+          </label>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function selectPreset(presetName, resText, sizeText, activeCard) {
+      document.getElementById('summary-preset').textContent = presetName;
+      document.getElementById('summary-res').textContent = resText;
+      document.getElementById('summary-size').textContent = sizeText;
+
+      document.querySelectorAll('.preset-card').forEach(function (card) {
+        card.setAttribute('aria-pressed', 'false');
+        card.classList.remove('border-2', 'border-primary', 'bg-primary-soft/30');
+        card.classList.add('border', 'border-outline-variant', 'bg-surface-container-low');
+      });
+      activeCard.setAttribute('aria-pressed', 'true');
+      activeCard.classList.add('border-2', 'border-primary', 'bg-primary-soft/30');
+      activeCard.classList.remove('border', 'border-outline-variant', 'bg-surface-container-low');
+    }
+
+    function startRender() {
+      var box = document.getElementById('render-progress-box');
+      var bar = document.getElementById('render-bar');
+      var pct = document.getElementById('render-percent-text');
+      var status = document.getElementById('render-status-text');
+      var btn = document.getElementById('render-cta-label');
+
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      btn.textContent = 'Rendering...';
+      bar.style.width = '100%';
+      pct.textContent = '100%';
+      status.textContent = 'Render Complete — Ready to Save';
+
+      setTimeout(function () {
+        btn.textContent = 'Start Render';
+      }, 1600);
+    }
+  </script>
+
+
+</body></html>

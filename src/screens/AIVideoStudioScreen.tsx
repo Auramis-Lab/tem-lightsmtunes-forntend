@@ -1,0 +1,607 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { StudioShell } from '../components/StudioShell';
+import { MediaImage } from '../components/MediaImage';
+import { useStudio } from '../context/StudioContext';
+import { MEDIA } from '../data/seedData';
+
+const VIDEO_MODELS = [
+  { id: 'Wan2.2', tier: 'A100', mult: 2, baseSecPerSec: 6.5, maxRes: '2K', desc: 'Cinematic physics & human motion' },
+  { id: 'LTX-2.5', tier: 'L40S', mult: 1, baseSecPerSec: 4.2, maxRes: '1080p', desc: 'Fast commercial pre-vis & b-roll' },
+  { id: 'LongCat-Video', tier: 'B300', mult: 6, baseSecPerSec: 5.5, maxRes: '4K', desc: '4K HDR10 long-take precision' },
+];
+
+const CAMERA_MOTIONS = [
+  'Low Tracking Dolly',
+  '180° Orbital Push',
+  'Slow Macro Pan',
+  'Handheld Sprint',
+  'Crane Reveal',
+  'Locked Tripod',
+];
+
+export const AIVideoStudioScreen: React.FC = () => {
+  const {
+    activeProject,
+    activeProjectAssets,
+    anchorShotId,
+    setAnchorShotId,
+    setScreen,
+    startGenerationJob,
+    addClipToTimeline,
+    showToast,
+  } = useStudio();
+
+  const shots = useMemo(() => activeProjectAssets.filter((a) => a.kind === 'shot'), [activeProjectAssets]);
+  const scenes = useMemo(() => activeProjectAssets.filter((a) => a.kind === 'scene'), [activeProjectAssets]);
+
+  const [mode, setMode] = useState<'shot-to-scene' | 'text-to-scene'>('shot-to-scene');
+  const [selectedSceneId, setSelectedSceneId] = useState<string>(scenes[0]?.id || 'asset_scene_rooftop');
+  const [swapModalOpen, setSwapModalOpen] = useState(false);
+
+  const [modelId, setModelId] = useState('Wan2.2');
+  const [prompt, setPrompt] = useState(
+    'Low tracking dolly following runner sprinting across rain-slicked rooftop at golden hour, dramatic amber rim flare, fine water spray lifting off the sole.'
+  );
+  const [cameraMotion, setCameraMotion] = useState('Low Tracking Dolly');
+  const [fps, setFps] = useState('30fps');
+  const [resolution, setResolution] = useState('1080p');
+  const [hdr10, setHdr10] = useState(true);
+  const [durationSec, setDurationSec] = useState(5);
+  const [generating, setGenerating] = useState(false);
+
+  // Player preview state
+  const [playing, setPlaying] = useState(false);
+  const [playhead, setPlayhead] = useState(1.8);
+
+  const activeModel = VIDEO_MODELS.find((m) => m.id === modelId) || VIDEO_MODELS[0];
+  const anchorShot = shots.find((s) => s.id === anchorShotId) || shots[0];
+  const selectedScene = scenes.find((s) => s.id === selectedSceneId) || scenes[0];
+
+  const fpsFactor = fps === '60fps' ? 1.45 : fps === '30fps' ? 1.1 : 1.0;
+  const resFactor = resolution === '4K' ? 1.8 : resolution === '2K' ? 1.35 : resolution === '1080p' ? 1.0 : 0.75;
+  const estActiveSec = Math.round(durationSec * activeModel.baseSecPerSec * fpsFactor * resFactor);
+  const estComputeSec = Math.round(estActiveSec * activeModel.mult);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => {
+      setPlayhead((p) => (p >= durationSec ? 0 : Number((p + 0.1).toFixed(1))));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing, durationSec]);
+
+  const handleGenerateScene = async () => {
+    setGenerating(true);
+    const pool = [MEDIA.rooftopRunner, MEDIA.puddleSlowmo, MEDIA.sneakerHero, MEDIA.soleMacro];
+    const previewUrl =
+      mode === 'shot-to-scene' && anchorShot
+        ? anchorShot.url
+        : pool[scenes.length % pool.length];
+    const nextNum = String(scenes.length + 1).padStart(2, '0');
+    const { asset } = await startGenerationJob({
+      title: `Scene ${nextNum} · ${cameraMotion}`,
+      model: activeModel.id,
+      specs: `${resolution} · ${fps} · ${durationSec}.0s${hdr10 ? ' · HDR10' : ''}`,
+      workerTier: activeModel.tier,
+      multiplier: activeModel.mult,
+      estimatedActiveSec: estActiveSec,
+      kind: 'scene',
+      prompt,
+      previewUrl,
+      duration: `00:0${durationSec}.0`.replace('00:010', '00:10'),
+    });
+    if (asset) {
+      setSelectedSceneId(asset.id);
+    }
+    setGenerating(false);
+  };
+
+  const handleExtend = async () => {
+    if (!selectedScene) return;
+    await startGenerationJob({
+      title: `${selectedScene.title} (+4s Extend)`,
+      model: activeModel.id,
+      specs: `${resolution} · ${fps} · +4.0s Continuation`,
+      workerTier: activeModel.tier,
+      multiplier: activeModel.mult,
+      estimatedActiveSec: Math.round(estActiveSec * 0.75),
+      kind: 'scene',
+      prompt: `${selectedScene.prompt} Seamless +4s camera continuation.`,
+      previewUrl: selectedScene.url,
+      duration: '00:09.0',
+    });
+  };
+
+  return (
+    <StudioShell
+      showSearch={false}
+      pageTitle="AI Video Studio"
+      headerActions={
+        <div className="flex items-center gap-2">
+          <div className="hidden md:inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant/70">
+            <button
+              type="button"
+              onClick={() => setScreen('image')}
+              className="px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface text-label-lg font-medium cursor-pointer"
+            >
+              Image · Shot
+            </button>
+            <button
+              type="button"
+              onClick={() => setScreen('video')}
+              className="px-3 py-1 rounded-md bg-surface-container-lowest text-primary text-label-lg font-semibold shadow-subtle cursor-pointer"
+            >
+              Video · Scene
+            </button>
+            <button
+              type="button"
+              onClick={() => setScreen('audio')}
+              className="px-3 py-1 rounded-md text-on-surface-variant hover:text-on-surface text-label-lg font-medium cursor-pointer"
+            >
+              Audio · Take
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setScreen('timeline')}
+            className="h-9 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest text-label-lg font-medium text-on-surface hover:bg-surface-container cursor-pointer"
+          >
+            Timeline
+          </button>
+        </div>
+      }
+    >
+      <div className="max-w-[1440px] mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Control Panel */}
+        <section className="lg:col-span-5 xl:col-span-4 rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card p-5 space-y-5">
+          {/* Mode Switcher */}
+          <div className="flex p-1 rounded-lg bg-surface-container-low border border-outline-variant/70">
+            <button
+              type="button"
+              onClick={() => setMode('shot-to-scene')}
+              className={`flex-1 py-1.5 rounded-md text-label-lg font-semibold transition-colors cursor-pointer ${
+                mode === 'shot-to-scene'
+                  ? 'bg-surface-container-lowest text-on-surface shadow-subtle'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Shot-to-Scene
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('text-to-scene')}
+              className={`flex-1 py-1.5 rounded-md text-label-lg font-semibold transition-colors cursor-pointer ${
+                mode === 'text-to-scene'
+                  ? 'bg-surface-container-lowest text-on-surface shadow-subtle'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Text-to-Scene
+            </button>
+          </div>
+
+          {/* Start Frame Shot Anchor */}
+          {mode === 'shot-to-scene' && anchorShot && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-label-sm font-semibold uppercase tracking-wider text-outline">
+                  Start Frame Anchor
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setSwapModalOpen(true)}
+                  className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  Swap Shot
+                </button>
+              </div>
+              <div className="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center gap-3">
+                <div className="w-16 h-11 rounded-md overflow-hidden border border-outline-variant shrink-0">
+                  <MediaImage src={anchorShot.url} alt={anchorShot.title} className="w-full h-full object-cover" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-label-lg font-semibold text-on-surface truncate">
+                    {anchorShot.title}
+                  </div>
+                  <div className="font-mono text-mono-sm text-outline truncate">{anchorShot.specs}</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Video Model Selector */}
+          <div className="space-y-1.5">
+            <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+              AI Video Model
+            </label>
+            <div className="space-y-1.5">
+              {VIDEO_MODELS.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    setModelId(m.id);
+                    if (m.id === 'LTX-2.5' && (resolution === '2K' || resolution === '4K')) {
+                      setResolution('1080p');
+                    }
+                  }}
+                  className={`w-full text-left p-2.5 rounded-lg border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                    modelId === m.id
+                      ? 'bg-primary-soft/50 border-primary'
+                      : 'bg-surface-container-low/60 border-outline-variant/70 hover:border-outline'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-label-lg font-semibold text-on-surface">{m.id}</div>
+                    <div className="text-[12px] text-on-surface-variant truncate">{m.desc}</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-mono-sm text-primary shrink-0">
+                    {m.tier} ×{m.mult}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Scene Prompt */}
+          <div className="space-y-1.5">
+            <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+              Motion &amp; Scene Direction
+            </label>
+            <textarea
+              rows={3}
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              className="w-full p-3 rounded-lg bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:bg-surface-container-lowest resize-none"
+            />
+          </div>
+
+          {/* Camera Motion Chips */}
+          <div className="space-y-1.5">
+            <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+              Camera Motion
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {CAMERA_MOTIONS.map((motion) => (
+                <button
+                  key={motion}
+                  type="button"
+                  onClick={() => setCameraMotion(motion)}
+                  className={`h-7 px-2.5 rounded-md text-[12px] font-medium border transition-colors cursor-pointer ${
+                    cameraMotion === motion
+                      ? 'bg-primary text-on-primary border-primary'
+                      : 'bg-surface-container-low text-on-surface-variant border-outline-variant hover:border-primary'
+                  }`}
+                >
+                  {motion}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Frame Rate & Resolution */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+                Frame Rate
+              </label>
+              <div className="grid grid-cols-3 gap-1">
+                {['24fps', '30fps', '60fps'].map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setFps(f)}
+                    className={`h-8 rounded-md font-mono text-[11px] border cursor-pointer ${
+                      fps === f
+                        ? 'bg-primary-soft text-on-primary-soft border-primary font-semibold'
+                        : 'bg-surface-container-low text-on-surface-variant border-outline-variant'
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+                Resolution
+              </label>
+              <div className="grid grid-cols-4 gap-1">
+                {['720p', '1080p', '2K', '4K'].map((res) => {
+                  const locked =
+                    (res === '4K' && modelId !== 'LongCat-Video') ||
+                    (res === '2K' && modelId === 'LTX-2.5');
+                  return (
+                    <button
+                      key={res}
+                      type="button"
+                      disabled={locked}
+                      onClick={() => setResolution(res)}
+                      title={locked ? 'Switch to LongCat-Video (B300) for 4K output' : res}
+                      className={`h-8 rounded-md font-mono text-[11px] border ${
+                        locked
+                          ? 'bg-surface-container text-outline/50 border-outline-variant/50 cursor-not-allowed'
+                          : resolution === res
+                          ? 'bg-primary-soft text-on-primary-soft border-primary font-semibold cursor-pointer'
+                          : 'bg-surface-container-low text-on-surface-variant border-outline-variant cursor-pointer'
+                      }`}
+                    >
+                      {res}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* HDR10 Toggle + Duration Slider */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-label-lg font-semibold text-on-surface">HDR10 10-bit Master</div>
+                <div className="text-[12px] text-on-surface-variant">Wide color gamut Rec.2020 pipeline</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={hdr10}
+                onClick={() => setHdr10((v) => !v)}
+                className={`w-11 h-6 rounded-full transition-colors p-0.5 cursor-pointer ${
+                  hdr10 ? 'bg-primary' : 'bg-outline-variant'
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-surface-container-lowest shadow-subtle transition-transform ${
+                    hdr10 ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-label-sm">
+                <span className="font-semibold uppercase tracking-wider text-outline">Scene Duration</span>
+                <span className="font-mono text-mono-md font-semibold text-on-surface tabular-nums">
+                  {durationSec}.0 seconds
+                </span>
+              </div>
+              <input
+                type="range"
+                min={2}
+                max={10}
+                step={1}
+                value={durationSec}
+                onChange={(e) => setDurationSec(Number(e.target.value))}
+                className="w-full accent-primary cursor-pointer"
+              />
+            </div>
+          </div>
+
+          {/* Dynamic Formula Line + Generate CTA */}
+          <div className="pt-3 border-t border-outline-variant/60 space-y-2.5">
+            <div className="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/70 font-mono text-mono-sm text-on-surface-variant flex items-center justify-between tabular-nums">
+              <span>
+                Est. {estActiveSec}s × {activeModel.mult} ({activeModel.tier})
+              </span>
+              <span className="text-primary font-semibold">{estComputeSec} compute-sec</span>
+            </div>
+            <button
+              type="button"
+              disabled={generating}
+              onClick={handleGenerateScene}
+              className="w-full h-11 rounded-lg bg-primary text-on-primary text-label-lg font-semibold hover:bg-primary-container disabled:opacity-60 transition-colors shadow-subtle flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[20px]">movie_filter</span>
+              <span>{generating ? 'Dispatching Video Worker...' : 'Generate Scene'}</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Right Video Player Stage + Generated Scenes */}
+        <section className="lg:col-span-7 xl:col-span-8 space-y-4">
+          <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card overflow-hidden">
+            <div className="px-4 py-3 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-title-md font-semibold text-on-surface truncate">
+                  {selectedScene?.title || 'Scene Preview Monitor'}
+                </div>
+                <div className="font-mono text-mono-sm text-outline truncate">
+                  {selectedScene?.model} · {selectedScene?.specs}
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-md bg-tertiary-container text-on-tertiary-container text-label-sm font-semibold">
+                {hdr10 ? 'HDR10 · Rec.2020' : 'SDR · Rec.709'}
+              </span>
+            </div>
+
+            {/* Simulated Video Stage with smooth zoom motion during playback */}
+            <div className="relative bg-inverse-surface aspect-[16/10] overflow-hidden flex items-center justify-center">
+              {selectedScene && (
+                <MediaImage
+                  src={selectedScene.url}
+                  alt={selectedScene.title}
+                  className={`w-full h-full object-cover transition-transform duration-700 ${
+                    playing ? 'scale-110' : 'scale-100'
+                  }`}
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                className="absolute w-14 h-14 rounded-full bg-inverse-surface/75 text-inverse-on-surface hover:bg-primary hover:text-on-primary flex items-center justify-center backdrop-blur-xs transition-colors cursor-pointer"
+                aria-label={playing ? 'Pause scene preview' : 'Play scene preview'}
+              >
+                <span className="material-symbols-outlined text-[30px] filled">
+                  {playing ? 'pause' : 'play_arrow'}
+                </span>
+              </button>
+
+              {/* Transport Scrubber Bar */}
+              <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/50 to-transparent flex items-center gap-3 text-inverse-on-surface">
+                <button
+                  type="button"
+                  onClick={() => setPlaying((p) => !p)}
+                  className="hover:text-primary-soft cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[20px] filled">
+                    {playing ? 'pause' : 'play_arrow'}
+                  </span>
+                </button>
+                <span className="font-mono text-mono-sm tabular-nums w-12">
+                  00:0{playhead.toFixed(1)}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={durationSec}
+                  step={0.1}
+                  value={playhead}
+                  onChange={(e) => setPlayhead(Number(e.target.value))}
+                  className="flex-1 accent-primary-soft cursor-pointer"
+                />
+                <span className="font-mono text-mono-sm tabular-nums">
+                  {selectedScene?.duration || `00:0${durationSec}.0`}
+                </span>
+              </div>
+            </div>
+
+            {/* Action Toolbar */}
+            <div className="p-3.5 border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-2 bg-surface-container-low/40">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleExtend}
+                  className="h-9 px-3 rounded-md border border-outline-variant bg-surface-container-lowest text-label-lg font-medium text-on-surface hover:border-primary inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[17px] text-primary">more_time</span>
+                  <span>Extend +4s</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScreen('audio');
+                    showToast('Ready to generate synchronized foley for this scene');
+                  }}
+                  className="h-9 px-3 rounded-md border border-outline-variant bg-surface-container-lowest text-label-lg font-medium text-on-surface hover:border-primary inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[17px] text-primary">graphic_eq</span>
+                  <span>Generate Foley Take</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (selectedScene) {
+                      addClipToTimeline(selectedScene);
+                      setScreen('timeline');
+                    }
+                  }}
+                  className="h-9 px-4 rounded-md bg-primary text-on-primary text-label-lg font-semibold hover:bg-primary-container inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[17px]">view_timeline</span>
+                  <span>Send to Timeline</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Generated Scenes Strip */}
+          <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-subtle p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-title-lg font-bold text-on-surface">
+                Generated Scenes ({scenes.length})
+              </h2>
+              <span className="text-body-md text-on-surface-variant">
+                Saved to {activeProject.name}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {scenes.slice(0, 8).map((scene) => {
+                const active = scene.id === selectedScene?.id;
+                return (
+                  <button
+                    key={scene.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSceneId(scene.id);
+                      setPlayhead(0);
+                    }}
+                    className={`group text-left rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                      active
+                        ? 'border-primary ring-2 ring-primary/25'
+                        : 'border-outline-variant/80 hover:border-primary'
+                    }`}
+                  >
+                    <div className="relative aspect-[16/10] bg-surface-container overflow-hidden">
+                      <MediaImage
+                        src={scene.url}
+                        alt={scene.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[10px]">
+                        {scene.duration || '00:05.0'}
+                      </span>
+                    </div>
+                    <div className="p-2 bg-surface-container-lowest">
+                      <div className="text-[12px] font-semibold text-on-surface truncate">
+                        {scene.title}
+                      </div>
+                      <div className="font-mono text-[10px] text-outline truncate">{scene.model}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Swap Anchor Shot Modal */}
+      {swapModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/45 backdrop-blur-[1px]">
+          <div className="w-full max-w-lg rounded-xl bg-surface-container-lowest border border-outline-variant shadow-modal p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-headline-md font-bold text-on-surface">
+                Select Start Frame Anchor
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSwapModalOpen(false)}
+                className="p-1 rounded-md text-on-surface-variant hover:bg-surface-container cursor-pointer"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto">
+              {shots.map((shot) => (
+                <button
+                  key={shot.id}
+                  type="button"
+                  onClick={() => {
+                    setAnchorShotId(shot.id);
+                    setSwapModalOpen(false);
+                    showToast(`Start frame swapped to ${shot.title}`);
+                  }}
+                  className={`text-left rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                    shot.id === anchorShotId
+                      ? 'border-primary ring-2 ring-primary/25'
+                      : 'border-outline-variant hover:border-primary'
+                  }`}
+                >
+                  <div className="aspect-[16/10] bg-surface-container">
+                    <MediaImage src={shot.url} alt={shot.title} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="p-2 text-[12px] font-semibold text-on-surface truncate">
+                    {shot.title}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </StudioShell>
+  );
+};

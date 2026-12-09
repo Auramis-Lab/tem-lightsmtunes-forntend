@@ -1,0 +1,693 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — AI Video Generation Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Persistent Left Navigation Rail (Shell Parity) -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between gap-gutter-sm px-2 pt-1">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Lights &amp; Tunes</span>
+          </div>
+        </div>
+
+        <!-- Section 1: Studio -->
+        <div class="flex flex-col gap-1">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Studio</span>
+          <nav aria-label="Studio navigation" class="flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+            <a href="../home-hub/HomeDashboard.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">home</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Home</span>
+            </a>
+            <a href="../home-hub/HomeDashboard.html#projects" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Projects</span>
+            </a>
+            <a href="#ai-studio" aria-current="page" class="flex items-center gap-gutter-md px-3 py-2 rounded bg-primary-soft text-on-primary-soft transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">AI Studio</span>
+            </a>
+            <a href="../timeline-editor/TimelineEditor.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">view_timeline</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Timeline Editor</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Section 2: Workspace -->
+        <div class="hidden lg:flex flex-col gap-1 pt-gutter-md border-t border-outline-variant/60">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Workspace</span>
+          <a href="../jobs-queue/JobsQueue.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]">layers</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Jobs</span>
+            </span>
+            <span class="font-mono text-mono-sm bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../compute-usage/ComputeUsage.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">memory</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Compute</span>
+          </a>
+          <a href="../profile/CreatorProfile.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Profile</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+          <a href="../admin-panel/AdminPanel.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Admin Console</span>
+          </a>
+        </div>
+
+        <!-- Section 3: Quick Generate -->
+        <div class="hidden lg:flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant/60">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Quick Generate</span>
+          <a href="../ai-image-studio/AIImageStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary">photo_camera</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Shot</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">IMG</span>
+          </a>
+          <button type="button" class="flex items-center justify-between px-3 py-2 rounded bg-surface-container text-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-secondary">videocam</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Scene</span>
+            </span>
+            <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">VID</span>
+          </button>
+          <a href="../ai-audio-studio/AIAudioStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-tertiary">graphic_eq</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Take</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">AUD</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Studio Footer / Compute Left & Profile -->
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant/60">
+        <a href="../compute-usage/ComputeUsage.html" class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-md flex flex-col gap-1.5 hover:border-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute left</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">02:44:27</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full w-3/4 rounded-full bg-primary"></div>
+          </div>
+        </a>
+        <a href="../profile/CreatorProfile.html" class="flex items-center gap-gutter-md px-1 py-1 rounded hover:bg-surface-container transition-colors duration-state-change">
+          <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-title text-title-md shrink-0">
+            <span data-design-text-token="title-md">ML</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Maya Lin</span>
+            <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Creative Director · Admin</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Studio Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar (Shell Parity) -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- COMPONENT: searchbar-standard -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault();" class="relative flex items-center w-full sm:max-w-sm">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input id="studio-search" type="search" aria-label="Search projects, shots, scenes, and takes" placeholder="Search projects, shots, scenes, takes..." class="w-full pl-10 pr-10 py-2 rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-state-change">
+          <button type="submit" aria-label="Submit search" class="absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <a href="../jobs-queue/JobsQueue.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container border border-tertiary/20 hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">1 generating</span>
+          </a>
+
+          <a href="../compute-usage/ComputeUsage.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-container-lowest border border-outline-variant hover:border-primary transition-colors duration-state-change">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute left</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">02:44:27</span>
+          </a>
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">view_timeline</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Timeline</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">New Project</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Studio Content -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl max-w-[1440px] w-full mx-auto">
+
+        <!-- Studio Context & Modality Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Autumn Sneaker Launch</span>
+              <span class="text-on-surface-variant" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-secondary" data-design-text-token="label-sm">Scene Studio</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">AI Video Generation Studio</h1>
+          </div>
+
+          <!-- Modality Switcher (Image · Shot / Video · Scene [active] / Audio · Take) -->
+          <!-- COMPONENT: tabs-with-icon -->
+          <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+            <div role="tablist" aria-label="AI Generation Modality" class="inline-flex items-center gap-1 p-1 rounded-md bg-surface-container border border-outline-variant/60">
+              <a role="tab" id="mod-shot" href="../ai-image-studio/AIImageStudio.html" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">photo_camera</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Image · Shot</span>
+              </a>
+              <button role="tab" id="mod-scene" aria-selected="true" tabindex="0" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">videocam</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Video · Scene</span>
+              </button>
+              <button role="tab" id="mod-take" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">graphic_eq</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Audio · Take</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Studio Grid: Controls (Left) + Video Stage & Scene Strip (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: Scene Prompt & Motion Controls (4 cols) -->
+          <section aria-label="Scene generation controls" class="lg:col-span-4 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+
+            <!-- Mode Toggle: Text-to-Scene vs Shot-to-Scene + Upload -->
+            <div class="flex items-center gap-gutter-sm">
+              <div class="flex-1 grid grid-cols-2 gap-1 p-1 rounded-md bg-surface-container border border-outline-variant/60" role="group" aria-label="Scene input mode">
+                <button type="button" onclick="selectMode(&#39;text&#39;, this)" aria-pressed="true" class="mode-btn py-1.5 rounded bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Text-to-Scene</span>
+                </button>
+                <button type="button" onclick="selectMode(&#39;shot&#39;, this)" aria-pressed="false" class="mode-btn py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Shot-to-Scene</span>
+                </button>
+              </div>
+              <label class="inline-flex items-center gap-1 px-2.5 py-2 rounded-md bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change cursor-pointer shrink-0">
+                <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">upload_file</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Upload</span>
+                <input type="file" accept="video/mp4,video/quicktime,video/webm" class="hidden">
+              </label>
+            </div>
+
+            <!-- Reference Shot Anchor -->
+            <div class="flex items-center justify-between gap-gutter-md p-2.5 rounded-md bg-surface-container-low border border-outline-variant/80">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSN-EQPVvW3TKev6CpmMHOkYzPcjZt6Zvr9EVroYm3sSA1I2cCsuSOJUEaJKEZNQouXHYPFCS2_jiNq-YU9xTL9c6aYbRpBAWnJvPIkkpZSZEqdbW0GUnaFAhISmwaE5Vgv1sKUeIHba7rZ99CMZALi2Lq8mSt1ZUiu7_oiImZglq-HODXnFzqCwLhvNrQ9jL_I8hk66yFnKDCtkV9178JHNsrfwPf3s3U31EQOg5vh943qBtxXb8cF-hvhQ" alt="Reference Shot Hero Sneaker Angle" class="w-12 h-8 rounded object-cover shrink-0" data-stitch-original-src="2d1da250b493986d===../../images/shot_sneaker_hero.jpg">
+                <div class="flex flex-col min-w-0">
+                  <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Start Frame Shot</span>
+                  <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Hero Sneaker Angle</span>
+                </div>
+              </div>
+              <button type="button" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container cursor-pointer shrink-0">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Swap</span>
+              </button>
+            </div>
+
+            <!-- AI Model Selector -->
+            <div class="flex flex-col gap-1.5">
+              <label for="video-model-select" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">AI Model</label>
+              <select id="video-model-select" aria-label="Select AI video generation model" onchange="recalcVideoLimits()" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <option value="wan22">Wan2.2 (Fast 24fps · L4)</option>
+                <option value="ltx25" selected>LTX-2.5 (4K HDR10 + Audio · A100)</option>
+                <option value="longcat">LongCat-Video (Up to 60s · A100)</option>
+              </select>
+            </div>
+
+            <!-- Scene Prompt -->
+            <div class="flex flex-col gap-1.5">
+              <label for="scene-prompt" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Scene Prompt</label>
+              <textarea id="scene-prompt" rows="3" class="w-full rounded-md bg-surface-container-low border border-outline-variant p-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">Cinematic wide tracking shot of a runner sprinting across a sunlit urban concrete rooftop at golden morning hour, shallow depth of field, smooth gimbal motion.</textarea>
+            </div>
+
+            <!-- Camera Motion Presets -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Camera Motion</span>
+              <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Camera motion preset">
+                <button type="button" onclick="selectMotionChip(this)" aria-pressed="true" class="motion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container border border-secondary/20 cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Tracking Pan</span>
+                </button>
+                <button type="button" onclick="selectMotionChip(this)" aria-pressed="false" class="motion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Slow Dolly In</span>
+                </button>
+                <button type="button" onclick="selectMotionChip(this)" aria-pressed="false" class="motion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Orbit Left</span>
+                </button>
+                <button type="button" onclick="selectMotionChip(this)" aria-pressed="false" class="motion-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Static Tripod</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Frame Rate Segmented Control -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Frame Rate</span>
+                <span id="frame-count-readout" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">288 frames</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Scene frame rate">
+                <button type="button" data-fps="24" onclick="selectFps(this)" aria-pressed="true" class="fps-btn py-1.5 rounded bg-secondary-container text-on-secondary-container border border-secondary/20 font-mono text-mono-sm cursor-pointer">24fps</button>
+                <button type="button" data-fps="30" onclick="selectFps(this)" aria-pressed="false" class="fps-btn py-1.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant font-mono text-mono-sm cursor-pointer">30fps</button>
+                <button type="button" data-fps="60" onclick="selectFps(this)" aria-pressed="false" class="fps-btn py-1.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant font-mono text-mono-sm cursor-pointer">60fps</button>
+              </div>
+            </div>
+
+            <!-- Resolution Segmented Control (720p, 1080p, 2K, 4K) -->
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Resolution</span>
+                <span id="res-dims-readout" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1920 × 1080</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Scene resolution">
+                <button type="button" data-res="720p" data-dims="1280 × 720" onclick="selectRes(this)" aria-pressed="false" class="res-btn py-1.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant font-mono text-mono-sm cursor-pointer">720p</button>
+                <button type="button" data-res="1080p" data-dims="1920 × 1080" onclick="selectRes(this)" aria-pressed="true" class="res-btn py-1.5 rounded bg-secondary-container text-on-secondary-container border border-secondary/20 font-mono text-mono-sm cursor-pointer">1080p</button>
+                <button type="button" id="res-btn-2k" data-res="2K" data-dims="2560 × 1440" onclick="selectRes(this)" aria-pressed="false" class="res-btn py-1.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant font-mono text-mono-sm cursor-pointer">2K</button>
+                <button type="button" id="res-btn-4k" data-res="4K" data-dims="3840 × 2160" onclick="selectRes(this)" aria-pressed="false" class="res-btn py-1.5 rounded bg-surface-container-low text-on-surface-variant border border-outline-variant font-mono text-mono-sm cursor-pointer">4K</button>
+              </div>
+              <p id="res-lock-hint" class="hidden font-body text-body-md text-tertiary" data-design-text-token="body-md">4K output unlocks on A100 models.</p>
+            </div>
+
+            <!-- HDR10 Output Toggle Switch Card -->
+            <label class="flex items-center justify-between gap-gutter-md p-3 rounded-md bg-surface-container-low border border-outline-variant/80 cursor-pointer">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">HDR10 Output</span>
+                  <span id="hdr-badge-label" class="font-mono text-mono-sm bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full" data-design-text-token="mono-sm">10-bit PQ</span>
+                </div>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Higher dynamic range uses more frame memory and lowers max duration</span>
+              </div>
+              <input id="hdr-toggle" type="checkbox" checked onchange="recalcVideoLimits()" class="w-4 h-4 rounded text-primary border-outline focus:ring-primary">
+            </label>
+
+            <!-- Video Duration Slider Card -->
+            <div class="flex flex-col gap-2 p-3 rounded-md bg-surface-container-low border border-outline-variant/80">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Duration</span>
+                <span id="duration-ceiling-readout" class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">12s / max 20s</span>
+              </div>
+              <input id="duration-slider" type="range" min="1" max="20" value="12" oninput="recalcVideoLimits()" class="w-full accent-primary cursor-pointer">
+              <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                <span>1s</span>
+                <span id="duration-mid-tick">10s</span>
+                <span id="duration-max-tick">20s</span>
+              </div>
+              <p id="duration-formula-line" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Max duration for current settings: 20s · LTX-2.5 · 1080p · 24fps · HDR10</p>
+            </div>
+
+            <!-- Generate Scene Primary CTA -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="triggerGenerateScene()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">videocam</span>
+              <span id="generate-scene-label" class="font-label text-label-lg tabular-nums" data-design-text-token="label-lg">Generate Scene · 48 compute sec</span>
+            </button>
+          </section>
+
+          <!-- Right Column: Video Player Stage & Scene Queue (8 cols) -->
+          <section aria-label="Generated scene player and variations" class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+            <!-- Video Player Stage Card -->
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+                <img id="scene-stage-img" src="https://lh3.googleusercontent.com/aida/ALJJyrAmqI5bpLIuuLHMq1eKAi7PGvYLJNP5QJAX34AG22k4m3CrFqqbppYKnIIC6kC-eLpqOSKtuM3fKrmBcZo9P872N83NoEsKFHNRXPnJA8ZrPkiir7Te4Ht3zci0CoEbFL6juW3EdyGiVlh_Ui8TWPSx-PhK4C4v4IeAz0iN0DxFJSg3GVARU1Dk8WeWR--cSWi4oh5lIbjiwDhzjBZRb1wVYmWKNI5REp8mERNv6FFLVAgHtRS4_Te9VRy3ESONpw" alt="Rooftop Runner Cut active scene preview" class="w-full h-full object-cover" data-stitch-original-src="af4eed8ead943213===../../images/scene_rooftop_runner.jpg">
+                <!-- Top-left Scene Badge -->
+                <div class="absolute top-3 left-3 flex items-center gap-gutter-sm flex-wrap">
+                  <span id="scene-badge-title" class="font-label text-label-sm bg-inverse-surface text-inverse-on-surface px-3 py-1 rounded-full" data-design-text-token="label-sm">Rooftop Runner Cut · 24fps</span>
+                  <span id="scene-badge-meta" class="font-mono text-mono-sm bg-surface-container-lowest/90 text-on-surface px-2.5 py-1 rounded-full tabular-nums" data-design-text-token="mono-sm">1080p · 00:12 · HDR10</span>
+                </div>
+
+                <!-- Center Play Toggle -->
+                <button type="button" onclick="togglePlay()" aria-label="Play or pause scene preview" class="absolute inset-0 m-auto w-14 h-14 rounded-full bg-surface-container-lowest/90 text-on-surface hover:bg-surface-container-lowest shadow-md flex items-center justify-center transition-transform duration-state-change cursor-pointer">
+                  <span id="play-icon" class="material-symbols-outlined text-[28px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+
+              <!-- Transport Scrubber Bar -->
+              <div class="flex items-center gap-gutter-md px-1">
+                <button type="button" onclick="togglePlay()" aria-label="Toggle playback" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-low hover:bg-surface-container text-on-surface cursor-pointer">
+                  <span id="transport-icon" class="material-symbols-outlined text-[18px]">play_arrow</span>
+                </button>
+                <span class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">00:04</span>
+                <div class="flex-1 h-2 rounded-full bg-surface-container overflow-hidden cursor-pointer">
+                  <div class="h-full w-1/3 rounded-full bg-secondary"></div>
+                </div>
+                <span id="scene-total-time" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">00:12</span>
+              </div>
+
+              <!-- Stage Action Toolbar -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-2 border-t border-outline-variant/60">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">add_circle</span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Extend +4s</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">graphic_eq</span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Generate Foley Take</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">view_timeline</span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Send to Timeline</span>
+                  </button>
+                </div>
+
+                <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change shadow-sm cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_add</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Save to Project Scenes</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Scene Takes / Render Variations Strip -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Generated Scenes (4)</h2>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Select a Scene to preview or send to Timeline Editor</span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md items-stretch">
+                <!-- Scene 1 -->
+                <button type="button" onclick="selectScene(&#39;../../images/scene_rooftop_runner.jpg&#39;, &#39;Rooftop Runner Cut · 24fps&#39;, &#39;1080p · 00:12&#39;, &#39;00:12&#39;, this)" class="scene-card group bg-surface-container-lowest rounded-lg border-2 border-primary p-2 shadow-sm flex flex-col gap-2 text-left cursor-pointer h-full">
+                  <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmqI5bpLIuuLHMq1eKAi7PGvYLJNP5QJAX34AG22k4m3CrFqqbppYKnIIC6kC-eLpqOSKtuM3fKrmBcZo9P872N83NoEsKFHNRXPnJA8ZrPkiir7Te4Ht3zci0CoEbFL6juW3EdyGiVlh_Ui8TWPSx-PhK4C4v4IeAz0iN0DxFJSg3GVARU1Dk8WeWR--cSWi4oh5lIbjiwDhzjBZRb1wVYmWKNI5REp8mERNv6FFLVAgHtRS4_Te9VRy3ESONpw" alt="Rooftop Runner Cut" class="w-full h-full object-cover" data-stitch-original-src="af4eed8ead943213===../../images/scene_rooftop_runner.jpg">
+                    <span class="absolute bottom-1.5 right-1.5 font-mono text-mono-sm bg-inverse-surface text-inverse-on-surface px-1.5 py-0.5 rounded tabular-nums" data-design-text-token="mono-sm">00:12</span>
+                  </div>
+                  <div class="flex items-center justify-between px-1 gap-1">
+                    <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Rooftop Cut</span>
+                    <span class="font-mono text-mono-sm text-secondary shrink-0" data-design-text-token="mono-sm">24fps · HDR10</span>
+                  </div>
+                </button>
+
+                <!-- Scene 2 -->
+                <button type="button" onclick="selectScene(&#39;../../images/scene_puddle_slowmo.jpg&#39;, &#39;Puddle Splash Slow-Mo · 60fps&#39;, &#39;4K · 00:08 · HDR10&#39;, &#39;00:08&#39;, this)" class="scene-card group bg-surface-container-lowest rounded-lg border border-outline-variant hover:border-primary p-2 shadow-sm flex flex-col gap-2 text-left cursor-pointer h-full">
+                  <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmXWWTwngpU6wuLf1r2f3dWHqef6bYq018BHAzWbLj2GIZOnn8_OnBjwyuML7nF0WzCrPcAjAzhRd4aAX2026AI8X3RpIMpyY5X2yZsRqb9L10gFAIPRToOWy6NTcRq8X1L35cB2rw3C3KAs4ceRJ2d_AwJ199mRsLdYk_ph-wiNbQvABynVK6Qh2mVF1zJDxkx2EaJknyvj_Hpr5hi5jl4goTtXunsFfdswMo4zTPuMK9FWyhAQOYqnUv-lx9" alt="Puddle Splash Slow-Mo" class="w-full h-full object-cover" data-stitch-original-src="7d37937f796b5ad0===../../images/scene_puddle_slowmo.jpg">
+                    <span class="absolute bottom-1.5 right-1.5 font-mono text-mono-sm bg-inverse-surface text-inverse-on-surface px-1.5 py-0.5 rounded tabular-nums" data-design-text-token="mono-sm">00:08</span>
+                  </div>
+                  <div class="flex items-center justify-between px-1 gap-1">
+                    <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Puddle Slow-Mo</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">60fps · HDR10</span>
+                  </div>
+                </button>
+
+                <!-- Scene 3 -->
+                <button type="button" onclick="selectScene(&#39;../../images/shot_sneaker_hero.jpg&#39;, &#39;Studio Plinth Orbit · 24fps&#39;, &#39;4K · 00:05 · SDR&#39;, &#39;00:05&#39;, this)" class="scene-card group bg-surface-container-lowest rounded-lg border border-outline-variant hover:border-primary p-2 shadow-sm flex flex-col gap-2 text-left cursor-pointer h-full">
+                  <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSN-EQPVvW3TKev6CpmMHOkYzPcjZt6Zvr9EVroYm3sSA1I2cCsuSOJUEaJKEZNQouXHYPFCS2_jiNq-YU9xTL9c6aYbRpBAWnJvPIkkpZSZEqdbW0GUnaFAhISmwaE5Vgv1sKUeIHba7rZ99CMZALi2Lq8mSt1ZUiu7_oiImZglq-HODXnFzqCwLhvNrQ9jL_I8hk66yFnKDCtkV9178JHNsrfwPf3s3U31EQOg5vh943qBtxXb8cF-hvhQ" alt="Studio Plinth Orbit" class="w-full h-full object-cover" data-stitch-original-src="2d1da250b493986d===../../images/shot_sneaker_hero.jpg">
+                    <span class="absolute bottom-1.5 right-1.5 font-mono text-mono-sm bg-inverse-surface text-inverse-on-surface px-1.5 py-0.5 rounded tabular-nums" data-design-text-token="mono-sm">00:05</span>
+                  </div>
+                  <div class="flex items-center justify-between px-1 gap-1">
+                    <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Plinth Orbit</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">24fps · SDR</span>
+                  </div>
+                </button>
+
+                <!-- Scene 4 -->
+                <button type="button" onclick="selectScene(&#39;../../images/shot_sneaker_side.jpg&#39;, &#39;Side Profile Dolly · 30fps&#39;, &#39;1080p · 00:05 · SDR&#39;, &#39;00:05&#39;, this)" class="scene-card group bg-surface-container-lowest rounded-lg border border-outline-variant hover:border-primary p-2 shadow-sm flex flex-col gap-2 text-left cursor-pointer h-full">
+                  <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbbN2OW6-XRv2hZ5YT4DcFQrXegZh3eyPCEuDfJsO879vdJNlr3N5Tm4hxteqvaGvRJWCWgABS_ONYa-9_OZL5pBiV-qq2uhk_53fxNipoWmLBGGuySn-8aWXcjcOxelaaCF_OTHf41fb69zCwgabCxrC4J0L8ZI61eJ13_P9CyKAj8RbbKmi1e3t0RAItuDzEYIDQWJ8A7tSnPDGGx2pVxnXKS_9bydFhftlqgu1Jq29ZhsU6RzmyPsHc" alt="Side Profile Dolly" class="w-full h-full object-cover" data-stitch-original-src="2d05f6ad5519f090===../../images/shot_sneaker_side.jpg">
+                    <span class="absolute bottom-1.5 right-1.5 font-mono text-mono-sm bg-inverse-surface text-inverse-on-surface px-1.5 py-0.5 rounded tabular-nums" data-design-text-token="mono-sm">00:05</span>
+                  </div>
+                  <div class="flex items-center justify-between px-1 gap-1">
+                    <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Profile Dolly</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant shrink-0" data-design-text-token="mono-sm">30fps · SDR</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var isPlaying = false;
+    var activeFps = 24;
+    var activeRes = '1080p';
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      var icon = isPlaying ? 'pause' : 'play_arrow';
+      document.getElementById('play-icon').textContent = icon;
+      document.getElementById('transport-icon').textContent = icon;
+    }
+
+    function selectScene(imgSrc, titleText, metaText, durationText, activeCard) {
+      document.getElementById('scene-stage-img').src = imgSrc;
+      document.getElementById('scene-badge-title').textContent = titleText;
+      document.getElementById('scene-badge-meta').textContent = metaText;
+      document.getElementById('scene-total-time').textContent = durationText;
+
+      document.querySelectorAll('.scene-card').forEach(function (card) {
+        card.classList.remove('border-2', 'border-primary');
+        card.classList.add('border', 'border-outline-variant');
+      });
+      activeCard.classList.remove('border', 'border-outline-variant');
+      activeCard.classList.add('border-2', 'border-primary');
+    }
+
+    function selectMode(mode, activeBtn) {
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        btn.classList.add('text-on-surface-variant');
+      });
+      activeBtn.setAttribute('aria-pressed', 'true');
+      activeBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      activeBtn.classList.remove('text-on-surface-variant');
+    }
+
+    function selectMotionChip(activeChip) {
+      document.querySelectorAll('.motion-chip').forEach(function (chip) {
+        chip.setAttribute('aria-pressed', 'false');
+        chip.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'border-secondary/20');
+        chip.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+      });
+      activeChip.setAttribute('aria-pressed', 'true');
+      activeChip.classList.add('bg-secondary-container', 'text-on-secondary-container', 'border-secondary/20');
+      activeChip.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+    }
+
+    function selectFps(activeBtn) {
+      activeFps = parseInt(activeBtn.getAttribute('data-fps'), 10);
+      document.querySelectorAll('.fps-btn').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'border-secondary/20');
+        btn.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+      });
+      activeBtn.setAttribute('aria-pressed', 'true');
+      activeBtn.classList.add('bg-secondary-container', 'text-on-secondary-container', 'border-secondary/20');
+      activeBtn.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+      recalcVideoLimits();
+    }
+
+    function selectRes(activeBtn) {
+      if (activeBtn.disabled) return;
+      activeRes = activeBtn.getAttribute('data-res');
+      document.getElementById('res-dims-readout').textContent = activeBtn.getAttribute('data-dims');
+      document.querySelectorAll('.res-btn').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'border-secondary/20');
+        btn.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+      });
+      activeBtn.setAttribute('aria-pressed', 'true');
+      activeBtn.classList.add('bg-secondary-container', 'text-on-secondary-container', 'border-secondary/20');
+      activeBtn.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+      recalcVideoLimits();
+    }
+
+    function recalcVideoLimits() {
+      var model = document.getElementById('video-model-select').value;
+      var hdr = document.getElementById('hdr-toggle').checked;
+      document.getElementById('hdr-badge-label').textContent = hdr ? '10-bit PQ' : '8-bit SDR';
+
+      var btn4k = document.getElementById('res-btn-4k');
+      var btn2k = document.getElementById('res-btn-2k');
+      var hint = document.getElementById('res-lock-hint');
+
+      var isL4 = (model === 'wan22');
+      btn4k.disabled = isL4;
+      btn4k.classList.toggle('opacity-40', isL4);
+      btn4k.classList.toggle('cursor-not-allowed', isL4);
+
+      var lock2k = isL4 && activeFps === 60 && hdr;
+      btn2k.disabled = lock2k;
+      btn2k.classList.toggle('opacity-40', lock2k);
+      btn2k.classList.toggle('cursor-not-allowed', lock2k);
+
+      if (isL4) {
+        hint.classList.remove('hidden');
+        hint.textContent = lock2k ? '4K output unlocks on A100 models · 2K locked at 60fps + HDR10 on L4.' : '4K output unlocks on A100 models.';
+        if (activeRes === '4K' || (lock2k && activeRes === '2K')) {
+          selectRes(document.querySelector('.res-btn[data-res="1080p"]'));
+          return;
+        }
+      } else {
+        hint.classList.add('hidden');
+      }
+
+      var baseMax = model === 'longcat' ? 60 : (model === 'ltx25' ? 24 : 12);
+      var resFactor = activeRes === '4K' ? 0.5 : (activeRes === '2K' ? 0.75 : (activeRes === '720p' ? 1.25 : 1));
+      var fpsFactor = activeFps === 60 ? 0.5 : (activeFps === 30 ? 0.85 : 1);
+      var hdrFactor = hdr ? 0.85 : 1;
+      var maxDur = Math.max(4, Math.min(60, Math.round(baseMax * resFactor * fpsFactor * hdrFactor)));
+
+      var slider = document.getElementById('duration-slider');
+      slider.max = maxDur;
+      if (parseInt(slider.value, 10) > maxDur) slider.value = maxDur;
+      var curDur = parseInt(slider.value, 10);
+
+      document.getElementById('duration-ceiling-readout').textContent = curDur + 's / max ' + maxDur + 's';
+      document.getElementById('duration-mid-tick').textContent = Math.round(maxDur / 2) + 's';
+      document.getElementById('duration-max-tick').textContent = maxDur + 's';
+      document.getElementById('frame-count-readout').textContent = (curDur * activeFps) + ' frames';
+
+      var modelLabel = model === 'longcat' ? 'LongCat' : (model === 'ltx25' ? 'LTX-2.5' : 'Wan2.2');
+      document.getElementById('duration-formula-line').textContent = 'Max duration for current settings: ' + maxDur + 's · ' + modelLabel + ' · ' + activeRes + ' · ' + activeFps + 'fps · ' + (hdr ? 'HDR10' : 'SDR');
+
+      var cost = Math.max(8, Math.round(curDur * (isL4 ? 2 : 4) * (activeRes === '4K' ? 2 : 1) * (hdr ? 1.25 : 1)));
+      document.getElementById('generate-scene-label').textContent = 'Generate Scene · ' + cost + ' compute sec';
+    }
+
+    function triggerGenerateScene() {
+      var label = document.getElementById('generate-scene-label');
+      label.textContent = 'Rendering Scene...';
+      setTimeout(function () {
+        recalcVideoLimits();
+      }, 1500);
+    }
+  </script>
+
+
+</body></html>

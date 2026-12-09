@@ -1,0 +1,679 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — AI Audio, SFX &amp; Music Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Persistent Left Navigation Rail (Shell Parity) -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between gap-gutter-sm px-2 pt-1">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Lights &amp; Tunes</span>
+          </div>
+        </div>
+
+        <!-- Section 1: Studio -->
+        <div class="flex flex-col gap-1">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Studio</span>
+          <nav aria-label="Studio navigation" class="flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+            <a href="../home-hub/HomeDashboard.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">home</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Home</span>
+            </a>
+            <a href="../home-hub/HomeDashboard.html#projects" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Projects</span>
+            </a>
+            <a href="#ai-studio" aria-current="page" class="flex items-center gap-gutter-md px-3 py-2 rounded bg-primary-soft text-on-primary-soft transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">auto_awesome</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">AI Studio</span>
+            </a>
+            <a href="../timeline-editor/TimelineEditor.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">view_timeline</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Timeline Editor</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Section 2: Workspace -->
+        <div class="hidden lg:flex flex-col gap-1 pt-gutter-md border-t border-outline-variant/60">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Workspace</span>
+          <a href="../jobs-queue/JobsQueue.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]">layers</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Jobs</span>
+            </span>
+            <span class="font-mono text-mono-sm bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../compute-usage/ComputeUsage.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">memory</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Compute</span>
+          </a>
+          <a href="../profile/CreatorProfile.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Profile</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+          <a href="../admin-panel/AdminPanel.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Admin Console</span>
+          </a>
+        </div>
+
+        <!-- Section 3: Quick Generate -->
+        <div class="hidden lg:flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant/60">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Quick Generate</span>
+          <a href="../ai-image-studio/AIImageStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary">photo_camera</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Shot</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">IMG</span>
+          </a>
+          <a href="../ai-video-studio/AIVideoStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-secondary">videocam</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Scene</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">VID</span>
+          </a>
+          <button type="button" class="flex items-center justify-between px-3 py-2 rounded bg-surface-container text-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-tertiary">graphic_eq</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Take</span>
+            </span>
+            <span class="font-mono text-mono-sm text-tertiary" data-design-text-token="mono-sm">AUD</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Studio Footer / Compute Left & Profile -->
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant/60">
+        <a href="../compute-usage/ComputeUsage.html" class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-md flex flex-col gap-1.5 hover:border-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute left</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">02:44:27</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full w-3/4 rounded-full bg-primary"></div>
+          </div>
+        </a>
+        <a href="../profile/CreatorProfile.html" class="flex items-center gap-gutter-md px-1 py-1 rounded hover:bg-surface-container transition-colors duration-state-change">
+          <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-title text-title-md shrink-0">
+            <span data-design-text-token="title-md">ML</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Maya Lin</span>
+            <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Creative Director · Admin</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Studio Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar (Shell Parity) -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <!-- COMPONENT: searchbar-standard -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault();" class="relative flex items-center w-full sm:max-w-sm">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input id="studio-search" type="search" aria-label="Search projects, shots, scenes, and takes" placeholder="Search projects, shots, scenes, takes..." class="w-full pl-10 pr-10 py-2 rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-state-change">
+          <button type="submit" aria-label="Submit search" class="absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <a href="../jobs-queue/JobsQueue.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container border border-tertiary/20 hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">1 generating</span>
+          </a>
+
+          <a href="../compute-usage/ComputeUsage.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-container-lowest border border-outline-variant hover:border-primary transition-colors duration-state-change">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute left</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">02:44:27</span>
+          </a>
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">view_timeline</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Timeline</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">New Project</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Studio Content -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl max-w-[1440px] w-full mx-auto">
+
+        <!-- Studio Context & Modality Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Autumn Sneaker Launch</span>
+              <span class="text-on-surface-variant" aria-hidden="true">/</span>
+              <span class="font-label text-label-sm text-tertiary" data-design-text-token="label-sm">Take Studio</span>
+            </div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">AI Audio, SFX &amp; Music Studio</h1>
+          </div>
+
+          <!-- Modality Switcher (Image · Shot / Video · Scene / Audio · Take [active]) -->
+          <!-- COMPONENT: tabs-with-icon -->
+          <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+            <div role="tablist" aria-label="AI Generation Modality" class="inline-flex items-center gap-1 p-1 rounded-md bg-surface-container border border-outline-variant/60">
+              <a role="tab" id="mod-shot" href="../ai-image-studio/AIImageStudio.html" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">photo_camera</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Image · Shot</span>
+              </a>
+              <a role="tab" id="mod-scene" href="../ai-video-studio/AIVideoStudio.html" aria-selected="false" tabindex="-1" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">videocam</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Video · Scene</span>
+              </a>
+              <button role="tab" id="mod-take" aria-selected="true" tabindex="0" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">graphic_eq</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Audio · Take</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Studio Grid: Controls (Left) + Live Waveform Stage & Takes (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left Column: Voice Cloning, SFX & Music Controls (4 cols) -->
+          <section aria-label="Take generation controls" class="lg:col-span-4 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+
+            <!-- Audio Sub-Mode Toggle + Upload Pregenerated Take -->
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-md bg-surface-container border border-outline-variant/60" role="group" aria-label="Audio generation mode">
+                <button type="button" onclick="selectAudioMode(&#39;voice&#39;, this)" aria-pressed="true" class="audio-mode-btn py-1.5 rounded bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Voice &amp; Clone</span>
+                </button>
+                <button type="button" onclick="selectAudioMode(&#39;sfx&#39;, this)" aria-pressed="false" class="audio-mode-btn py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">SFX &amp; Foley</span>
+                </button>
+                <button type="button" onclick="selectAudioMode(&#39;music&#39;, this)" aria-pressed="false" class="audio-mode-btn py-1.5 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Music Bed</span>
+                </button>
+              </div>
+              <label class="inline-flex items-center justify-center gap-1.5 w-full px-3 py-1.5 rounded-md bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">upload_file</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Upload Pregenerated Audio (WAV / MP3 / FLAC)</span>
+                <input type="file" accept="audio/wav,audio/mpeg,audio/flac" class="hidden">
+              </label>
+            </div>
+
+            <!-- Voice Cloning Card (Visible in Voice & Clone mode) -->
+            <div id="voice-clone-panel" class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Voice Profile</span>
+                <button type="button" onclick="openCloneModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary-container hover:opacity-90 transition-opacity cursor-pointer">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">mic</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Clone Voice</span>
+                </button>
+              </div>
+
+              <!-- Active Cloned Voice Selector -->
+              <div class="flex flex-col gap-2">
+                <button type="button" onclick="selectVoiceCard(this)" aria-pressed="true" class="voice-card flex items-center justify-between p-2.5 rounded-md bg-tertiary-container/40 border border-tertiary/40 text-left cursor-pointer">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="w-8 h-8 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[16px]">record_voice_over</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Maya Narrator</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Cloned · 18s sample</span>
+                    </div>
+                  </div>
+                  <span class="font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full shrink-0" data-design-text-token="label-sm">Cloned</span>
+                </button>
+
+                <button type="button" onclick="selectVoiceCard(this)" aria-pressed="false" class="voice-card flex items-center justify-between p-2.5 rounded-md bg-surface-container-low border border-outline-variant hover:border-tertiary/50 text-left cursor-pointer">
+                  <div class="flex items-center gap-gutter-sm min-w-0">
+                    <span class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[16px]">spatial_audio_off</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Studio Announcer</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Preset · Crisp Baritone</span>
+                    </div>
+                  </div>
+                  <span class="font-label text-label-sm text-on-surface-variant px-2 py-0.5 shrink-0" data-design-text-token="label-sm">Preset</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Model Selector -->
+            <div class="flex flex-col gap-1.5">
+              <label for="audio-model-select" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">AI Model</label>
+              <select id="audio-model-select" aria-label="Select AI audio generation model" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <option>Qwen3-TTS VoiceDesign (Default)</option>
+                <option>Qwen3-TTS Base (3s Clone · 10 Langs)</option>
+                <option>IndicF5 (Bangla Clone + Emotion)</option>
+                <option>Indic Parler-TTS (Bangla Presets)</option>
+                <option>Stable Audio 3.0 (SFX &amp; Foley · L4)</option>
+                <option>ACE-Step 1.5 (Music Bed · L40S)</option>
+              </select>
+            </div>
+
+            <!-- Script / Audio Prompt -->
+            <div class="flex flex-col gap-1.5">
+              <label id="audio-prompt-label" for="audio-prompt" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Voiceover Script</label>
+              <textarea id="audio-prompt" rows="4" class="w-full rounded-md bg-surface-container-low border border-outline-variant p-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">Built for dawn miles and wet city concrete. Meet the Autumn Edition—featherlight grip, zero drag.</textarea>
+            </div>
+
+            <!-- Delivery / Tone Chips -->
+            <div class="flex flex-col gap-gutter-sm">
+              <span id="tone-heading" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Delivery &amp; Tone</span>
+              <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Audio delivery tone">
+                <button type="button" onclick="selectToneChip(this)" aria-pressed="true" class="tone-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container border border-tertiary/20 cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Crisp Commercial</span>
+                </button>
+                <button type="button" onclick="selectToneChip(this)" aria-pressed="false" class="tone-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Calm &amp; Warm</span>
+                </button>
+                <button type="button" onclick="selectToneChip(this)" aria-pressed="false" class="tone-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low cursor-pointer">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Energetic Hook</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sample Rate & Format -->
+            <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-outline-variant/60">
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sample Rate</span>
+                <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">48kHz · 24-bit WAV</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Loudness</span>
+                <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">-14 LUFS · Stereo</span>
+              </div>
+            </div>
+
+            <!-- Generate Take Primary CTA -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="triggerGenerateTake()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">graphic_eq</span>
+              <span id="generate-take-label" class="font-label text-label-lg" data-design-text-token="label-lg">Generate Take · 6 compute sec</span>
+            </button>
+          </section>
+
+          <!-- Right Column: Waveform Player Stage & Generated Takes (8 cols) -->
+          <section aria-label="Generated take waveform and library" class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+            <!-- Waveform Stage Card -->
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <span id="take-stage-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Launch Hook VO</span>
+                  <span id="take-stage-badge" class="font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">Voice Clone · Maya Narrator</span>
+                </div>
+                <span id="take-stage-specs" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">48kHz · Stereo · 00:09</span>
+              </div>
+
+              <!-- Interactive Waveform Surface -->
+              <div class="rounded-md bg-surface-container-low border border-outline-variant p-6 flex flex-col gap-4">
+                <div class="flex items-center justify-center gap-1.5 h-32 w-full" aria-hidden="true">
+                  <span class="w-2 h-8 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-14 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-20 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-12 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-24 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-16 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-28 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-10 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-20 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-14 rounded-full bg-tertiary"></span>
+                  <span class="w-2 h-24 rounded-full bg-primary"></span>
+                  <span class="w-2 h-16 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-22 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-12 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-18 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-8 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-14 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-20 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-10 rounded-full bg-outline-variant"></span>
+                  <span class="w-2 h-6 rounded-full bg-outline-variant"></span>
+                </div>
+
+                <!-- Transport Bar -->
+                <div class="flex items-center gap-gutter-md">
+                  <button type="button" onclick="toggleAudioPlay()" aria-label="Play or pause take" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary hover:bg-primary-container cursor-pointer shrink-0">
+                    <span id="audio-play-icon" class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                  </button>
+                  <span class="font-mono text-mono-sm text-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">00:04</span>
+                  <div class="flex-1 h-2 rounded-full bg-surface-container overflow-hidden">
+                    <div class="h-full w-1/2 rounded-full bg-tertiary"></div>
+                  </div>
+                  <span id="take-total-time" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">00:09</span>
+                </div>
+              </div>
+
+              <!-- Stage Action Toolbar -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-sm flex-wrap">
+                  <button type="button" onclick="openCloneModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">mic</span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Clone New Voice</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">cleaning_services</span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Denoise &amp; Isolate</span>
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant transition-colors duration-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">view_timeline</span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Send to Timeline</span>
+                  </button>
+                </div>
+
+                <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change shadow-sm cursor-pointer">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bookmark_add</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Save to Project Takes</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Generated Takes Strip (4 cards) -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Project Takes (4)</h2>
+                <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Select a Take to audition or add to Timeline Editor</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+                <!-- Take 1: Voice Clone -->
+                <button type="button" onclick="selectTake(&#39;Launch Hook VO&#39;, &#39;Voice Clone · Maya Narrator&#39;, &#39;48kHz · Stereo · 00:09&#39;, &#39;00:09&#39;, this)" class="take-card bg-surface-container-lowest rounded-lg border-2 border-primary p-3 shadow-sm flex flex-col justify-between gap-2 text-left cursor-pointer h-full">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full" data-design-text-token="label-sm">Voice Clone</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">00:09</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Launch Hook VO</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Maya Narrator</span>
+                  </div>
+                </button>
+
+                <!-- Take 2: SFX -->
+                <button type="button" onclick="selectTake(&#39;Crisp Footstep Foley&#39;, &#39;AI SFX · Concrete Steps&#39;, &#39;48kHz · Stereo · 00:06&#39;, &#39;00:06&#39;, this)" class="take-card bg-surface-container-lowest rounded-lg border border-outline-variant hover:border-primary p-3 shadow-sm flex flex-col justify-between gap-2 text-left cursor-pointer h-full">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm bg-surface-container text-on-surface px-2 py-0.5 rounded-full" data-design-text-token="label-sm">SFX</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">00:06</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Footstep Foley</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">48kHz · Stereo</span>
+                  </div>
+                </button>
+
+                <!-- Take 3: Music -->
+                <button type="button" onclick="selectTake(&#39;Pulse Synth Bed&#39;, &#39;AI Music · 124 BPM&#39;, &#39;48kHz · Stereo · 00:45&#39;, &#39;00:45&#39;, this)" class="take-card bg-surface-container-lowest rounded-lg border border-outline-variant hover:border-primary p-3 shadow-sm flex flex-col justify-between gap-2 text-left cursor-pointer h-full">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full" data-design-text-token="label-sm">Music</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">00:45</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pulse Synth</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">124 BPM · Loop</span>
+                  </div>
+                </button>
+
+                <!-- Take 4: SFX -->
+                <button type="button" onclick="selectTake(&#39;Rain Splash Impact&#39;, &#39;AI SFX · Puddle Hit&#39;, &#39;48kHz · Stereo · 00:04&#39;, &#39;00:04&#39;, this)" class="take-card bg-surface-container-lowest rounded-lg border border-outline-variant hover:border-primary p-3 shadow-sm flex flex-col justify-between gap-2 text-left cursor-pointer h-full">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-label text-label-sm bg-surface-container text-on-surface px-2 py-0.5 rounded-full" data-design-text-token="label-sm">SFX</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">00:04</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5">
+                    <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Rain Impact</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">48kHz · Stereo</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Voice Cloning Modal -->
+  <div id="clone-modal" role="dialog" aria-modal="true" aria-labelledby="clone-modal-title" class="hidden fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest rounded-lg border border-outline-variant shadow-lg w-full max-w-md p-6 flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <h2 id="clone-modal-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Clone a Voice</h2>
+        <button type="button" onclick="closeCloneModal()" aria-label="Close voice clone dialog" class="inline-flex items-center justify-center w-8 h-8 rounded hover:bg-surface-container-low text-on-surface-variant cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+        Upload or record 15–30 seconds of clean speech to create a reusable cloned voice profile for Takes.
+      </p>
+      <div class="rounded-md border border-dashed border-outline-variant bg-surface-container-low p-6 flex flex-col items-center gap-2 text-center">
+        <span class="material-symbols-outlined text-[28px] text-tertiary">upload_file</span>
+        <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Drop WAV or MP3 sample</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Min 15s · Max 10MB</span>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeCloneModal()" class="px-4 py-2 rounded bg-surface-container-low text-on-surface hover:bg-surface-container cursor-pointer">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="button" onclick="closeCloneModal()" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container cursor-pointer">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Save Voice Profile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var audioPlaying = false;
+
+    function toggleAudioPlay() {
+      audioPlaying = !audioPlaying;
+      document.getElementById('audio-play-icon').textContent = audioPlaying ? 'pause' : 'play_arrow';
+    }
+
+    function selectTake(title, badge, specs, duration, activeCard) {
+      document.getElementById('take-stage-title').textContent = title;
+      document.getElementById('take-stage-badge').textContent = badge;
+      document.getElementById('take-stage-specs').textContent = specs;
+      document.getElementById('take-total-time').textContent = duration;
+
+      document.querySelectorAll('.take-card').forEach(function (card) {
+        card.classList.remove('border-2', 'border-primary');
+        card.classList.add('border', 'border-outline-variant');
+      });
+      activeCard.classList.remove('border', 'border-outline-variant');
+      activeCard.classList.add('border-2', 'border-primary');
+    }
+
+    function selectAudioMode(mode, activeBtn) {
+      document.querySelectorAll('.audio-mode-btn').forEach(function (btn) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        btn.classList.add('text-on-surface-variant');
+      });
+      activeBtn.setAttribute('aria-pressed', 'true');
+      activeBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      activeBtn.classList.remove('text-on-surface-variant');
+
+      var clonePanel = document.getElementById('voice-clone-panel');
+      var promptLabel = document.getElementById('audio-prompt-label');
+      var promptBox = document.getElementById('audio-prompt');
+
+      if (mode === 'voice') {
+        clonePanel.classList.remove('hidden');
+        promptLabel.textContent = 'Voiceover Script';
+        promptBox.value = 'Built for dawn miles and wet city concrete. Meet the Autumn Edition—featherlight grip, zero drag.';
+      } else if (mode === 'sfx') {
+        clonePanel.classList.add('hidden');
+        promptLabel.textContent = 'SFX & Foley Prompt';
+        promptBox.value = 'Crisp athletic sneaker footsteps sprinting on wet concrete rooftop, subtle wind ambience, close mic.';
+      } else {
+        clonePanel.classList.add('hidden');
+        promptLabel.textContent = 'Music Prompt';
+        promptBox.value = 'Upbeat 124 BPM minimal pulse synth bed with warm bassline and crisp hi-hats, commercial underscore.';
+      }
+    }
+
+    function selectVoiceCard(activeCard) {
+      document.querySelectorAll('.voice-card').forEach(function (card) {
+        card.setAttribute('aria-pressed', 'false');
+        card.classList.remove('bg-tertiary-container/40', 'border-tertiary/40');
+        card.classList.add('bg-surface-container-low', 'border-outline-variant');
+      });
+      activeCard.setAttribute('aria-pressed', 'true');
+      activeCard.classList.add('bg-tertiary-container/40', 'border-tertiary/40');
+      activeCard.classList.remove('bg-surface-container-low', 'border-outline-variant');
+    }
+
+    function selectToneChip(activeChip) {
+      document.querySelectorAll('.tone-chip').forEach(function (chip) {
+        chip.setAttribute('aria-pressed', 'false');
+        chip.classList.remove('bg-tertiary-container', 'text-on-tertiary-container', 'border-tertiary/20');
+        chip.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+      });
+      activeChip.setAttribute('aria-pressed', 'true');
+      activeChip.classList.add('bg-tertiary-container', 'text-on-tertiary-container', 'border-tertiary/20');
+      activeChip.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+    }
+
+    function triggerGenerateTake() {
+      var label = document.getElementById('generate-take-label');
+      label.textContent = 'Synthesizing Take...';
+      setTimeout(function () {
+        label.textContent = 'Generate Take (3 Credits)';
+      }, 1200);
+    }
+
+    function openCloneModal() {
+      document.getElementById('clone-modal').classList.remove('hidden');
+    }
+
+    function closeCloneModal() {
+      document.getElementById('clone-modal').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

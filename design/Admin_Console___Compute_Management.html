@@ -1,0 +1,506 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — Admin Console &amp; Compute Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row bg-surface">
+
+    <!-- Persistent Left Navigation Rail (Shell Parity) -->
+    <aside class="w-full lg:w-60 shrink-0 bg-surface-container-low border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between p-gutter-lg gap-gutter-xl lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between gap-gutter-sm px-2 pt-1">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+            </div>
+            <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Lights &amp; Tunes</span>
+          </div>
+        </div>
+
+        <!-- Section 1: Studio -->
+        <div class="flex flex-col gap-1">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Studio</span>
+          <nav aria-label="Studio navigation" class="flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+            <a href="../home-hub/HomeDashboard.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">home</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Home</span>
+            </a>
+            <a href="../home-hub/HomeDashboard.html#projects" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Projects</span>
+            </a>
+            <a href="../ai-image-studio/AIImageStudio.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">AI Studio</span>
+            </a>
+            <a href="../timeline-editor/TimelineEditor.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change whitespace-nowrap">
+              <span class="material-symbols-outlined text-[18px]">view_timeline</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Timeline Editor</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Section 2: Workspace -->
+        <div class="hidden lg:flex flex-col gap-1 pt-gutter-md border-t border-outline-variant/60">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Workspace</span>
+          <a href="../jobs-queue/JobsQueue.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px]">layers</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Jobs</span>
+            </span>
+            <span class="font-mono text-mono-sm bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../compute-usage/ComputeUsage.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">memory</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Compute</span>
+          </a>
+          <a href="../profile/CreatorProfile.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Profile</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-gutter-md px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+          <a href="#admin" aria-current="page" class="flex items-center gap-gutter-md px-3 py-2 rounded bg-primary-soft text-on-primary-soft transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">admin_panel_settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Admin Console</span>
+          </a>
+        </div>
+
+        <!-- Section 3: Quick Generate -->
+        <div class="hidden lg:flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant/60">
+          <span class="px-3 font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Quick Generate</span>
+          <a href="../ai-image-studio/AIImageStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-primary">photo_camera</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Shot</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">IMG</span>
+          </a>
+          <a href="../ai-video-studio/AIVideoStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-secondary">videocam</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Scene</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">VID</span>
+          </a>
+          <a href="../ai-audio-studio/AIAudioStudio.html" class="flex items-center justify-between px-3 py-2 rounded text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-tertiary">graphic_eq</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">New Take</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">AUD</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Studio Footer / Compute Left & Profile -->
+      <div class="hidden lg:flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-variant/60">
+        <a href="../compute-usage/ComputeUsage.html" class="bg-surface-container-lowest rounded-md border border-outline-variant p-gutter-md flex flex-col gap-1.5 hover:border-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute left</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">02:44:27</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+            <div class="h-full w-3/4 rounded-full bg-primary"></div>
+          </div>
+        </a>
+        <a href="../profile/CreatorProfile.html" class="flex items-center gap-gutter-md px-1 py-1 rounded hover:bg-surface-container transition-colors duration-state-change">
+          <div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-title text-title-md shrink-0">
+            <span data-design-text-token="title-md">ML</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Maya Lin</span>
+            <span class="font-label text-label-sm text-on-surface-variant truncate" data-design-text-token="label-sm">Creative Director · Admin</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Studio Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar (Shell Parity) -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault();" class="relative flex items-center w-full sm:max-w-sm">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input id="admin-search" type="search" aria-label="Search users by email or ID" placeholder="Search users by email, status, or invite code..." oninput="filterUsers(this.value)" class="w-full pl-10 pr-10 py-2 rounded-md bg-surface-container-lowest border border-outline-variant font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors duration-state-change">
+          <button type="submit" aria-label="Submit search" class="absolute right-2.5 inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <a href="../jobs-queue/JobsQueue.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tertiary-container text-on-tertiary-container border border-tertiary/20 hover:opacity-90 transition-opacity">
+            <span class="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">progress_activity</span>
+            <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">1 generating</span>
+          </a>
+
+          <a href="../compute-usage/ComputeUsage.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-surface-container-lowest border border-outline-variant hover:border-primary transition-colors duration-state-change">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute left</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">02:44:27</span>
+          </a>
+          <a href="../timeline-editor/TimelineEditor.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">view_timeline</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Timeline</span>
+          </a>
+
+          <button type="button" onclick="createInviteCode()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">vpn_key</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Generate Invite Code</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Admin Content -->
+      <main class="flex-1 p-page-margin flex flex-col gap-section max-w-[1440px] w-full mx-auto">
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Admin Console &amp; Compute Management</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Approve pending creator accounts, grant GPU compute hours, and manage studio invite codes.</p>
+          </div>
+          <span class="font-mono text-mono-sm bg-surface-container-low border border-outline-variant px-3 py-1.5 rounded-md text-on-surface tabular-nums" data-design-text-token="mono-sm">Modal GPUs: 0 Active · Scale-to-Zero</span>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <section aria-label="Admin metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <article class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pending Approvals</span>
+            <span id="kpi-pending" class="font-headline text-display-lg text-tertiary tabular-nums" data-design-text-token="display-lg">2</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Awaiting review or invite</span>
+          </article>
+
+          <article class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Approved Creators</span>
+            <span class="font-headline text-display-lg text-primary tabular-nums" data-design-text-token="display-lg">18</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Active studio seats</span>
+          </article>
+
+          <article class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Active Invite Codes</span>
+            <span id="kpi-invites" class="font-headline text-display-lg text-secondary tabular-nums" data-design-text-token="display-lg">3</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Single &amp; multi-use</span>
+          </article>
+
+          <article class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-lg shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute Granted Today</span>
+            <span id="kpi-granted" class="font-headline text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">14h</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">50,400 compute sec</span>
+          </article>
+        </section>
+
+        <!-- User Approvals & Compute Grants Table -->
+        <section aria-labelledby="users-heading" class="bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <h2 id="users-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">User Accounts &amp; Compute Grants</h2>
+            <div class="flex items-center gap-gutter-sm flex-wrap" role="group" aria-label="Filter users by status">
+              <button type="button" onclick="filterStatus(&#39;all&#39;, this)" class="status-filter px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm cursor-pointer">All (4)</button>
+              <button type="button" onclick="filterStatus(&#39;pending&#39;, this)" class="status-filter px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm cursor-pointer">Pending (2)</button>
+              <button type="button" onclick="filterStatus(&#39;approved&#39;, this)" class="status-filter px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm cursor-pointer">Approved (2)</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-md border border-outline-variant">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">User</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Auth</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Status</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Compute Left</th>
+                  <th class="py-3 px-4 font-label text-label-sm text-on-surface-variant text-right" data-design-text-token="label-sm">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant/60">
+                <tr class="user-row" data-status="pending" data-email="tariq.rahman@indiecut.io">
+                  <td class="py-3.5 px-4">
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">tariq.rahman@indiecut.io</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">usr_01j9x9p2q1</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Google OAuth</td>
+                  <td class="py-3.5 px-4"><span class="status-badge font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">pending</span></td>
+                  <td class="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums compute-cell" data-seconds="0" data-design-text-token="mono-sm">00:00:00</td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" onclick="approveUser(this)" class="px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-sm cursor-pointer">Approve</button>
+                      <button type="button" onclick="grantHours(this, 3)" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-sm cursor-pointer">+3h</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="user-row" data-status="pending" data-email="elena.vance@brandlab.co">
+                  <td class="py-3.5 px-4">
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">elena.vance@brandlab.co</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">usr_01j9x9m8r4</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Email / Argon2id</td>
+                  <td class="py-3.5 px-4"><span class="status-badge font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">pending</span></td>
+                  <td class="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums compute-cell" data-seconds="0" data-design-text-token="mono-sm">00:00:00</td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" onclick="approveUser(this)" class="px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-container font-label text-label-sm cursor-pointer">Approve</button>
+                      <button type="button" onclick="grantHours(this, 3)" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-sm cursor-pointer">+3h</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="user-row" data-status="approved" data-email="sam.chen@reelstudio.tv">
+                  <td class="py-3.5 px-4">
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">sam.chen@reelstudio.tv</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">usr_01j9x7a2b3</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Google OAuth</td>
+                  <td class="py-3.5 px-4"><span class="status-badge font-label text-label-sm bg-primary-soft text-on-primary-soft px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">approved</span></td>
+                  <td class="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums compute-cell" data-seconds="10800" data-design-text-token="mono-sm">03:00:00</td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" onclick="grantHours(this, 3)" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-sm cursor-pointer">+3h</button>
+                      <button type="button" onclick="suspendUser(this)" class="px-3 py-1.5 rounded bg-error-container text-on-error-container hover:opacity-90 font-label text-label-sm cursor-pointer">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr class="user-row" data-status="approved" data-email="nina.k@editorial.nyc">
+                  <td class="py-3.5 px-4">
+                    <div class="flex flex-col">
+                      <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">nina.k@editorial.nyc</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">usr_01j9x6w9k0</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4 font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Email / Argon2id</td>
+                  <td class="py-3.5 px-4"><span class="status-badge font-label text-label-sm bg-primary-soft text-on-primary-soft px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">approved</span></td>
+                  <td class="py-3.5 px-4 font-mono text-mono-sm text-on-surface tabular-nums compute-cell" data-seconds="16935" data-design-text-token="mono-sm">04:42:15</td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center justify-end gap-2">
+                      <button type="button" onclick="grantHours(this, 5)" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-sm cursor-pointer">+5h</button>
+                      <button type="button" onclick="suspendUser(this)" class="px-3 py-1.5 rounded bg-error-container text-on-error-container hover:opacity-90 font-label text-label-sm cursor-pointer">Suspend</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Bottom Two-Column: Invite Codes & Audit Log -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <section aria-labelledby="invites-heading" class="lg:col-span-5 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+            <h2 id="invites-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Studio Invite Codes</h2>
+            <div id="invite-list" class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80">
+                <div class="flex flex-col">
+                  <span class="font-mono text-title-md text-on-surface" data-design-text-token="title-md">STUDIO-7F3K</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Grants 3h compute · 2 uses left</span>
+                </div>
+                <span class="font-label text-label-sm bg-primary-soft text-on-primary-soft px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">Active</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80">
+                <div class="flex flex-col">
+                  <span class="font-mono text-title-md text-on-surface" data-design-text-token="title-md">REEL-2026-VIP</span>
+                  <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Grants 5h compute · 1 use left</span>
+                </div>
+                <span class="font-label text-label-sm bg-primary-soft text-on-primary-soft px-2.5 py-0.5 rounded-full" data-design-text-token="label-sm">Active</span>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="audit-heading" class="lg:col-span-7 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-md">
+            <h2 id="audit-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Immutable Audit Log</h2>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Granted +3h (10,800s) to sam.chen@reelstudio.tv — Launch credit</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10:42 UTC</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80">
+                <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Approved nina.k@editorial.nyc via invite code STUDIO-7F3K</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">09:18 UTC</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function formatHms(sec) {
+      var h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      var m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      var s = String(sec % 60).padStart(2, '0');
+      return h + ':' + m + ':' + s;
+    }
+
+    function approveUser(btn) {
+      var row = btn.closest('.user-row');
+      row.setAttribute('data-status', 'approved');
+      var badge = row.querySelector('.status-badge');
+      badge.textContent = 'approved';
+      badge.className = 'status-badge font-label text-label-sm bg-primary-soft text-on-primary-soft px-2.5 py-0.5 rounded-full';
+      btn.textContent = 'Approved';
+      btn.disabled = true;
+    }
+
+    function suspendUser(btn) {
+      var row = btn.closest('.user-row');
+      row.setAttribute('data-status', 'suspended');
+      var badge = row.querySelector('.status-badge');
+      badge.textContent = 'suspended';
+      badge.className = 'status-badge font-label text-label-sm bg-error-container text-on-error-container px-2.5 py-0.5 rounded-full';
+    }
+
+    function grantHours(btn, hrs) {
+      var row = btn.closest('.user-row');
+      var cell = row.querySelector('.compute-cell');
+      var next = parseInt(cell.getAttribute('data-seconds'), 10) + hrs * 3600;
+      cell.setAttribute('data-seconds', String(next));
+      cell.textContent = formatHms(next);
+    }
+
+    function filterStatus(status, activeBtn) {
+      document.querySelectorAll('.status-filter').forEach(function (b) {
+        b.classList.remove('bg-primary', 'text-on-primary');
+        b.classList.add('bg-surface-container-low', 'border', 'border-outline-variant', 'text-on-surface-variant');
+      });
+      activeBtn.classList.add('bg-primary', 'text-on-primary');
+      activeBtn.classList.remove('bg-surface-container-low', 'border', 'border-outline-variant', 'text-on-surface-variant');
+      document.querySelectorAll('.user-row').forEach(function (row) {
+        row.style.display = (status === 'all' || row.getAttribute('data-status') === status) ? '' : 'none';
+      });
+    }
+
+    function filterUsers(q) {
+      var needle = q.toLowerCase();
+      document.querySelectorAll('.user-row').forEach(function (row) {
+        var email = row.getAttribute('data-email').toLowerCase();
+        row.style.display = email.indexOf(needle) !== -1 ? '' : 'none';
+      });
+    }
+
+    function createInviteCode() {
+      var code = 'STUDIO-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+      var list = document.getElementById('invite-list');
+      var div = document.createElement('div');
+      div.className = 'flex items-center justify-between p-3 rounded-md bg-surface-container-low border border-outline-variant/80';
+      div.innerHTML = '<div class="flex flex-col"><span class="font-mono text-title-md text-on-surface">' + code + '</span><span class="font-body text-body-md text-on-surface-variant">Grants 3h compute · 1 use left</span></div><span class="font-label text-label-sm bg-primary-soft text-on-primary-soft px-2.5 py-0.5 rounded-full">Active</span>';
+      list.prepend(div);
+    }
+  </script>
+
+
+</body></html>

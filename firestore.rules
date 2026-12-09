@@ -1,0 +1,329 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'shuvo.razi@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidNumber(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // =========================================================================
+    // Domain Validation Blueprints
+    // =========================================================================
+    function isValidUserCreate(data, userId) {
+      return data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'handle', 'role', 'status',
+        'computeSeconds', 'discipline', 'location', 'website', 'bio',
+        'avatarUrl', 'theme', 'defaultExportPreset', 'confirmThreshold',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'uid', 'email', 'displayName', 'role', 'status',
+        'computeSeconds', 'theme', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      isValidString(data.email, 3, 254) &&
+      isValidString(data.displayName, 1, 100) &&
+      data.role == 'creator' &&
+      data.status in ['pending', 'approved'] &&
+      isValidInt(data.computeSeconds, 0, 10800) &&
+      data.theme in ['daylight', 'obsidian', 'atelier'] &&
+      isValidOptionalString(data, 'handle', 64) &&
+      isValidOptionalString(data, 'discipline', 120) &&
+      isValidOptionalString(data, 'location', 120) &&
+      isValidOptionalString(data, 'website', 256) &&
+      isValidOptionalString(data, 'bio', 600) &&
+      isValidOptionalString(data, 'avatarUrl', 4096) &&
+      isValidOptionalString(data, 'defaultExportPreset', 80) &&
+      isValidOptionalString(data, 'confirmThreshold', 80) &&
+      isValidString(data.createdAt, 8, 64) &&
+      isValidString(data.updatedAt, 8, 64);
+    }
+
+    function isValidUserSelfUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+        'displayName', 'handle', 'discipline', 'location', 'website',
+        'bio', 'avatarUrl', 'theme', 'defaultExportPreset',
+        'confirmThreshold', 'computeSeconds', 'updatedAt'
+      ]) &&
+      newData.uid == oldData.uid &&
+      newData.email == oldData.email &&
+      newData.role == oldData.role &&
+      newData.status == oldData.status &&
+      newData.createdAt == oldData.createdAt &&
+      isValidString(newData.displayName, 1, 100) &&
+      newData.theme in ['daylight', 'obsidian', 'atelier'] &&
+      isValidInt(newData.computeSeconds, 0, oldData.computeSeconds) &&
+      isValidOptionalString(newData, 'handle', 64) &&
+      isValidOptionalString(newData, 'discipline', 120) &&
+      isValidOptionalString(newData, 'location', 120) &&
+      isValidOptionalString(newData, 'website', 256) &&
+      isValidOptionalString(newData, 'bio', 600) &&
+      isValidOptionalString(newData, 'avatarUrl', 4096) &&
+      isValidOptionalString(newData, 'defaultExportPreset', 80) &&
+      isValidOptionalString(newData, 'confirmThreshold', 80) &&
+      isValidString(newData.updatedAt, 8, 64);
+    }
+
+    function isValidUserAdminUpdate(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly([
+        'displayName', 'handle', 'role', 'status', 'computeSeconds',
+        'discipline', 'location', 'website', 'bio', 'avatarUrl',
+        'theme', 'defaultExportPreset', 'confirmThreshold', 'updatedAt'
+      ]) &&
+      newData.uid == oldData.uid &&
+      newData.createdAt == oldData.createdAt &&
+      newData.role in ['creator', 'admin'] &&
+      newData.status in ['pending', 'approved', 'suspended'] &&
+      isValidInt(newData.computeSeconds, 0, 1000000) &&
+      isValidString(newData.updatedAt, 8, 64);
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'aspectRatio', 'fps', 'duration',
+        'category', 'thumbnailUrl', 'shotsCount', 'scenesCount',
+        'takesCount', 'featured', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'id', 'ownerId', 'name', 'aspectRatio', 'fps', 'duration',
+        'category', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidString(data.ownerId, 1, 128) &&
+      isValidString(data.name, 1, 140) &&
+      isValidString(data.aspectRatio, 2, 16) &&
+      isValidString(data.fps, 2, 16) &&
+      isValidString(data.duration, 2, 24) &&
+      isValidString(data.category, 1, 64) &&
+      isValidOptionalString(data, 'thumbnailUrl', 4096) &&
+      (!('shotsCount' in data) || isValidInt(data.shotsCount, 0, 10000)) &&
+      (!('scenesCount' in data) || isValidInt(data.scenesCount, 0, 10000)) &&
+      (!('takesCount' in data) || isValidInt(data.takesCount, 0, 10000)) &&
+      (!('featured' in data) || data.featured is bool) &&
+      isValidString(data.createdAt, 8, 64) &&
+      isValidString(data.updatedAt, 8, 64);
+    }
+
+    function isValidProjectUpdate(newData, oldData) {
+      return isValidProject(newData) &&
+        newData.id == oldData.id &&
+        newData.ownerId == oldData.ownerId &&
+        newData.createdAt == oldData.createdAt;
+    }
+
+    function isValidAsset(data) {
+      return data.keys().hasOnly([
+        'id', 'projectId', 'ownerId', 'kind', 'subKind', 'title',
+        'model', 'prompt', 'url', 'specs', 'duration', 'seed', 'createdAt'
+      ]) &&
+      data.keys().hasAll([
+        'id', 'projectId', 'ownerId', 'kind', 'title', 'model', 'specs', 'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.projectId) &&
+      isValidString(data.ownerId, 1, 128) &&
+      data.kind in ['shot', 'scene', 'take'] &&
+      isValidOptionalString(data, 'subKind', 32) &&
+      isValidString(data.title, 1, 140) &&
+      isValidString(data.model, 1, 80) &&
+      isValidOptionalString(data, 'prompt', 2000) &&
+      isValidOptionalString(data, 'url', 4096) &&
+      isValidString(data.specs, 1, 160) &&
+      isValidOptionalString(data, 'duration', 24) &&
+      isValidOptionalString(data, 'seed', 40) &&
+      isValidString(data.createdAt, 8, 64);
+    }
+
+    function isValidAssetUpdate(newData, oldData) {
+      return isValidAsset(newData) &&
+        newData.id == oldData.id &&
+        newData.projectId == oldData.projectId &&
+        newData.ownerId == oldData.ownerId &&
+        newData.createdAt == oldData.createdAt;
+    }
+
+    function isValidJob(data) {
+      return data.keys().hasOnly([
+        'id', 'ownerId', 'projectId', 'title', 'model', 'specs',
+        'workerTier', 'multiplier', 'activeSeconds', 'chargedSeconds',
+        'status', 'progress', 'thumbnailUrl', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasAll([
+        'id', 'ownerId', 'projectId', 'title', 'model', 'workerTier',
+        'multiplier', 'status', 'progress', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidString(data.ownerId, 1, 128) &&
+      isValidId(data.projectId) &&
+      isValidString(data.title, 1, 140) &&
+      isValidString(data.model, 1, 80) &&
+      isValidOptionalString(data, 'specs', 200) &&
+      isValidString(data.workerTier, 1, 40) &&
+      isValidNumber(data.multiplier, 0, 20) &&
+      (!('activeSeconds' in data) || isValidInt(data.activeSeconds, 0, 86400)) &&
+      (!('chargedSeconds' in data) || isValidInt(data.chargedSeconds, 0, 500000)) &&
+      data.status in ['queued', 'generating', 'completed', 'failed', 'cancelled'] &&
+      isValidInt(data.progress, 0, 100) &&
+      isValidOptionalString(data, 'thumbnailUrl', 4096) &&
+      isValidString(data.createdAt, 8, 64) &&
+      isValidString(data.updatedAt, 8, 64);
+    }
+
+    function isValidJobUpdate(newData, oldData) {
+      return isValidJob(newData) &&
+        newData.id == oldData.id &&
+        newData.ownerId == oldData.ownerId &&
+        newData.createdAt == oldData.createdAt;
+    }
+
+    function isValidLedgerEntry(data) {
+      return data.keys().hasOnly([
+        'id', 'ownerId', 'title', 'refId', 'tier', 'entryType', 'deltaSeconds', 'createdAt'
+      ]) &&
+      data.keys().hasAll([
+        'id', 'ownerId', 'title', 'refId', 'tier', 'entryType', 'deltaSeconds', 'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidString(data.ownerId, 1, 128) &&
+      isValidString(data.title, 1, 140) &&
+      isValidString(data.refId, 1, 80) &&
+      isValidString(data.tier, 1, 32) &&
+      data.entryType in ['settled', 'grant'] &&
+      isValidInt(data.deltaSeconds, -100000, 100000) &&
+      isValidString(data.createdAt, 8, 64);
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasOnly([
+        'id', 'code', 'grantHours', 'usesLeft', 'active', 'createdBy', 'createdAt'
+      ]) &&
+      data.keys().hasAll([
+        'id', 'code', 'grantHours', 'usesLeft', 'active', 'createdBy', 'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidString(data.code, 4, 40) &&
+      isValidInt(data.grantHours, 1, 100) &&
+      isValidInt(data.usesLeft, 0, 1000) &&
+      data.active is bool &&
+      isValidString(data.createdBy, 1, 128) &&
+      isValidString(data.createdAt, 8, 64);
+    }
+
+    function isValidInviteRedemption(newData, oldData) {
+      return newData.diff(oldData).affectedKeys().hasOnly(['usesLeft', 'active']) &&
+        oldData.active == true &&
+        oldData.usesLeft > 0 &&
+        newData.usesLeft == oldData.usesLeft - 1 &&
+        newData.active == (newData.usesLeft > 0);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasOnly(['id', 'message', 'actorUid', 'createdAt']) &&
+        data.keys().hasAll(['id', 'message', 'actorUid', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidString(data.message, 1, 300) &&
+        isValidString(data.actorUid, 1, 128) &&
+        isValidString(data.createdAt, 8, 64);
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserCreate(request.resource.data, userId);
+      allow update: if (isOwner(userId) && isValidUserSelfUpdate(request.resource.data, resource.data)) ||
+                       (isAdmin() && isValidUserAdminUpdate(request.resource.data, resource.data));
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidId(projectId) && isValidProject(request.resource.data) && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || isAdmin()) && isValidProjectUpdate(request.resource.data, resource.data);
+      allow delete: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      match /assets/{assetId} {
+        allow read: if isAuthenticated() && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+        allow create: if isAuthenticated() && isValidId(assetId) && isValidAsset(request.resource.data) && request.resource.data.ownerId == request.auth.uid;
+        allow update: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || isAdmin()) && isValidAssetUpdate(request.resource.data, resource.data);
+        allow delete: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /jobs/{jobId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidId(jobId) && isValidJob(request.resource.data) && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || isAdmin()) && isValidJobUpdate(request.resource.data, resource.data);
+      allow delete: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    match /ledger/{entryId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidId(entryId) && isValidLedgerEntry(request.resource.data) && (
+        (request.resource.data.ownerId == request.auth.uid && request.resource.data.entryType == 'settled' && request.resource.data.deltaSeconds <= 0) ||
+        isAdmin()
+      );
+      allow update, delete: if false;
+    }
+
+    match /invites/{inviteId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin() && isValidId(inviteId) && isValidInvite(request.resource.data);
+      allow update: if isAdmin() || (isAuthenticated() && isValidInviteRedemption(request.resource.data, resource.data));
+      allow delete: if isAdmin();
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Default deny-all fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — Pending Approval &amp; Invite Gate</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col justify-between bg-surface">
+
+    <!-- Minimal Auth Header -->
+    <header class="px-page-margin py-gutter-lg border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+      <a href="../landing/LandingHome.html" class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Lights &amp; Tunes</span>
+      </a>
+
+      <a href="../landing/LandingHome.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Sign Out</span>
+      </a>
+    </header>
+
+    <!-- Centered Pending Approval Card -->
+    <main class="flex-1 flex items-center justify-center p-page-margin">
+      <section aria-labelledby="pending-heading" class="w-full max-w-lg bg-surface-container-lowest rounded-xl border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-xl">
+
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="w-12 h-12 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">hourglass_top</span>
+          </div>
+          <span class="font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-full" data-design-text-token="label-sm">Status: Pending Approval</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h1 id="pending-heading" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Your studio seat is awaiting approval</h1>
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+            New accounts start in a pending queue to protect shared GPU compute. An Admin can approve your account (<span class="font-mono text-mono-md text-on-surface">tariq.rahman@indiecut.io</span>), or you can enter a studio invite code below for instant access.
+          </p>
+        </div>
+
+        <!-- Invite Code Redemption Form -->
+        <form onsubmit="applyInvite(event)" class="flex flex-col gap-gutter-md p-gutter-lg rounded-lg bg-surface-container-low border border-outline-variant/80">
+          <label for="invite-code-input" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Have a studio invite code?</label>
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <input id="invite-code-input" type="text" placeholder="e.g. STUDIO-7F3K" class="flex-1 rounded-md bg-surface-container-lowest border border-outline-variant px-3 py-2 font-mono text-mono-md text-on-surface uppercase placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <button type="submit" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change shadow-sm cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">vpn_key</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Apply Code</span>
+            </button>
+          </div>
+          <p id="invite-feedback" class="hidden font-body text-body-md text-primary" data-design-text-token="body-md"></p>
+        </form>
+
+        <!-- Secondary Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-md border-t border-outline-variant/60">
+          <button type="button" onclick="checkStatus(this)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Check Approval Status</span>
+          </button>
+
+          <a href="../home-hub/HomeDashboard.html" class="font-label text-label-lg text-primary hover:underline">
+            <span data-design-text-token="label-lg">Preview Approved Studio →</span>
+          </a>
+        </div>
+
+      </section>
+    </main>
+
+    <footer class="px-page-margin py-gutter-lg text-center">
+      <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Lights &amp; Tunes · lightsntunes.com · Approved-access AI Media Studio</span>
+    </footer>
+  </div>
+
+  <script>
+    function applyInvite(e) {
+      e.preventDefault();
+      var input = document.getElementById('invite-code-input');
+      var fb = document.getElementById('invite-feedback');
+      var val = (input.value || '').trim().toUpperCase();
+      fb.classList.remove('hidden');
+      if (!val) {
+        fb.textContent = 'Enter a valid studio invite code (e.g. STUDIO-7F3K).';
+        return;
+      }
+      fb.textContent = 'Invite code ' + val + ' applied! Account approved with 03:00:00 compute.';
+    }
+
+    function checkStatus(btn) {
+      var label = btn.querySelector('span:last-child');
+      label.textContent = 'Still Pending...';
+      setTimeout(function () { label.textContent = 'Check Approval Status'; }, 1500);
+    }
+  </script>
+
+
+</body></html>

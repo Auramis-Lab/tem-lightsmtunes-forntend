@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Studio creator account profile, studio preferences, approval status, and compute balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "handle": { "type": "string" },
+        "role": { "type": "string", "enum": ["creator", "admin"] },
+        "status": { "type": "string", "enum": ["pending", "approved", "suspended"] },
+        "computeSeconds": { "type": "integer" },
+        "discipline": { "type": "string" },
+        "location": { "type": "string" },
+        "website": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "theme": { "type": "string", "enum": ["daylight", "obsidian", "atelier"] },
+        "defaultExportPreset": { "type": "string" },
+        "confirmThreshold": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "computeSeconds", "theme", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Dedicated admin authorization marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A film/audio production workspace containing shots, scenes, audio takes, and timeline cuts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "aspectRatio": { "type": "string" },
+        "fps": { "type": "string" },
+        "duration": { "type": "string" },
+        "category": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "shotsCount": { "type": "integer" },
+        "scenesCount": { "type": "integer" },
+        "takesCount": { "type": "integer" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "aspectRatio", "fps", "duration", "category", "createdAt", "updatedAt"]
+    },
+    "ProjectAsset": {
+      "title": "ProjectAsset",
+      "description": "Generated or uploaded visual shot, animated scene, or audio take belonging to a project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "projectId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["shot", "scene", "take"] },
+        "subKind": { "type": "string" },
+        "title": { "type": "string" },
+        "model": { "type": "string" },
+        "prompt": { "type": "string" },
+        "url": { "type": "string" },
+        "specs": { "type": "string" },
+        "duration": { "type": "string" },
+        "seed": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "projectId", "ownerId", "kind", "title", "model", "specs", "createdAt"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "Asynchronous GPU generation or CPU export job in the studio queue.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "model": { "type": "string" },
+        "specs": { "type": "string" },
+        "workerTier": { "type": "string" },
+        "multiplier": { "type": "number" },
+        "activeSeconds": { "type": "integer" },
+        "chargedSeconds": { "type": "integer" },
+        "status": { "type": "string", "enum": ["queued", "generating", "completed", "failed", "cancelled"] },
+        "progress": { "type": "integer" },
+        "thumbnailUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "projectId", "title", "model", "workerTier", "multiplier", "status", "progress", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable compute settlement or admin grant entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "title": { "type": "string" },
+        "refId": { "type": "string" },
+        "tier": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["settled", "grant"] },
+        "deltaSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "refId", "tier", "entryType", "deltaSeconds", "createdAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Admin-generated studio invite code with compute grant hours.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "grantHours": { "type": "integer" },
+        "usesLeft": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "grantHours", "usesLeft", "active", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "message": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "message", "actorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Creator account documents isolated by UID; only the owner or an admin may read."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role assignment markers readable by self or admin and writable only by admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Studio projects scoped to ownerId."
+    },
+    "/projects/{projectId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/ProjectAsset" },
+      "description": "Shots, scenes, and audio takes belonging to a project."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/Job" },
+      "description": "Asynchronous GPU/CPU generation queue jobs scoped to ownerId."
+    },
+    "/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable compute ledger entries scoped to ownerId."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Invite codes created by admins and redeemable by authenticated creators."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin console audit logs."
+    }
+  }
+}

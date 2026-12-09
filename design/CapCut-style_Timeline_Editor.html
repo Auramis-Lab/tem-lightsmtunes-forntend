@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — CapCut-style Timeline Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Contextual Editor Top Bar (Task Flow) -->
+    <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-xl py-2.5 flex flex-wrap items-center justify-between gap-gutter-md">
+      <!-- Left: Back to Hub + Project Title -->
+      <div class="flex items-center gap-gutter-md">
+        <a href="../home-hub/HomeDashboard.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Hub</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Autumn Sneaker Launch</h1>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">16:9 · 24fps · Saved 2m ago</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Quick Edit History -->
+      <div class="hidden md:flex items-center gap-1 p-1 rounded-md bg-surface-container border border-outline-variant/60">
+        <button type="button" aria-label="Undo" class="inline-flex items-center justify-center w-8 h-7 rounded hover:bg-surface-container-lowest text-on-surface-variant hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">undo</span>
+        </button>
+        <button type="button" aria-label="Redo" class="inline-flex items-center justify-center w-8 h-7 rounded hover:bg-surface-container-lowest text-on-surface-variant hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">redo</span>
+        </button>
+        <span class="w-px h-4 bg-outline-variant mx-1" aria-hidden="true"></span>
+        <button type="button" class="inline-flex items-center gap-1 px-2.5 h-7 rounded hover:bg-surface-container-lowest text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">content_cut</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Split</span>
+        </button>
+      </div>
+
+      <!-- Right: Export CTA -->
+      <div class="flex items-center gap-gutter-sm">
+        <span class="hidden sm:inline-flex font-mono text-mono-sm bg-surface-container-lowest border border-outline-variant text-on-surface px-2.5 py-1.5 rounded tabular-nums" data-design-text-token="mono-sm">1080p</span>
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm transition-colors duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">ios_share</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Export Cut</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Upper 3-Pane Editor Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md p-gutter-md flex-1">
+
+      <!-- Left Pane: Project Media Bin (Shots, Scenes, Takes) (3 cols) -->
+      <section aria-label="Project media bin" class="lg:col-span-3 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Project Media</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">6</span>
+          </div>
+          <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Upload Media</span>
+            <input type="file" multiple accept="image/*,video/*,audio/*" class="hidden">
+          </label>
+        </div>
+
+        <!-- Bin Filter Tabs -->
+        <div class="grid grid-cols-4 gap-1 p-1 rounded bg-surface-container border border-outline-variant/60" role="tablist" aria-label="Filter media bin">
+          <button type="button" role="tab" aria-selected="true" onclick="filterBin(&#39;all&#39;, this)" class="bin-tab py-1 rounded bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">All</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="filterBin(&#39;shot&#39;, this)" class="bin-tab py-1 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Shots</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="filterBin(&#39;scene&#39;, this)" class="bin-tab py-1 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Scenes</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="filterBin(&#39;take&#39;, this)" class="bin-tab py-1 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Takes</span>
+          </button>
+        </div>
+
+        <!-- Media Items List -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div data-bin-type="shot" class="bin-item group rounded-md border border-outline-variant bg-surface-container-low p-1.5 flex flex-col gap-1.5">
+            <div class="relative rounded overflow-hidden aspect-video bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSN-EQPVvW3TKev6CpmMHOkYzPcjZt6Zvr9EVroYm3sSA1I2cCsuSOJUEaJKEZNQouXHYPFCS2_jiNq-YU9xTL9c6aYbRpBAWnJvPIkkpZSZEqdbW0GUnaFAhISmwaE5Vgv1sKUeIHba7rZ99CMZALi2Lq8mSt1ZUiu7_oiImZglq-HODXnFzqCwLhvNrQ9jL_I8hk66yFnKDCtkV9178JHNsrfwPf3s3U31EQOg5vh943qBtxXb8cF-hvhQ" alt="Hero Sneaker Angle" class="w-full h-full object-cover" data-stitch-original-src="2d1da250b493986d===../../images/shot_sneaker_hero.jpg">
+              <span class="absolute top-1 left-1 font-label text-label-sm bg-primary-soft text-on-primary-soft px-1.5 py-0.5 rounded" data-design-text-token="label-sm">Shot</span>
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate" data-design-text-token="label-sm">Hero Sneaker</span>
+          </div>
+
+          <div data-bin-type="scene" class="bin-item group rounded-md border border-outline-variant bg-surface-container-low p-1.5 flex flex-col gap-1.5">
+            <div class="relative rounded overflow-hidden aspect-video bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmqI5bpLIuuLHMq1eKAi7PGvYLJNP5QJAX34AG22k4m3CrFqqbppYKnIIC6kC-eLpqOSKtuM3fKrmBcZo9P872N83NoEsKFHNRXPnJA8ZrPkiir7Te4Ht3zci0CoEbFL6juW3EdyGiVlh_Ui8TWPSx-PhK4C4v4IeAz0iN0DxFJSg3GVARU1Dk8WeWR--cSWi4oh5lIbjiwDhzjBZRb1wVYmWKNI5REp8mERNv6FFLVAgHtRS4_Te9VRy3ESONpw" alt="Rooftop Runner Cut" class="w-full h-full object-cover" data-stitch-original-src="af4eed8ead943213===../../images/scene_rooftop_runner.jpg">
+              <span class="absolute top-1 left-1 font-label text-label-sm bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded" data-design-text-token="label-sm">Scene</span>
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate" data-design-text-token="label-sm">Rooftop Cut</span>
+          </div>
+
+          <div data-bin-type="scene" class="bin-item group rounded-md border border-outline-variant bg-surface-container-low p-1.5 flex flex-col gap-1.5">
+            <div class="relative rounded overflow-hidden aspect-video bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmXWWTwngpU6wuLf1r2f3dWHqef6bYq018BHAzWbLj2GIZOnn8_OnBjwyuML7nF0WzCrPcAjAzhRd4aAX2026AI8X3RpIMpyY5X2yZsRqb9L10gFAIPRToOWy6NTcRq8X1L35cB2rw3C3KAs4ceRJ2d_AwJ199mRsLdYk_ph-wiNbQvABynVK6Qh2mVF1zJDxkx2EaJknyvj_Hpr5hi5jl4goTtXunsFfdswMo4zTPuMK9FWyhAQOYqnUv-lx9" alt="Puddle Slow-Mo" class="w-full h-full object-cover" data-stitch-original-src="7d37937f796b5ad0===../../images/scene_puddle_slowmo.jpg">
+              <span class="absolute top-1 left-1 font-label text-label-sm bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded" data-design-text-token="label-sm">Scene</span>
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate" data-design-text-token="label-sm">Puddle Slow-Mo</span>
+          </div>
+
+          <div data-bin-type="take" class="bin-item group rounded-md border border-outline-variant bg-surface-container-low p-1.5 flex flex-col gap-1.5">
+            <div class="relative rounded overflow-hidden aspect-video bg-tertiary-container/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px] text-tertiary">record_voice_over</span>
+              <span class="absolute top-1 left-1 font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-1.5 py-0.5 rounded" data-design-text-token="label-sm">Take</span>
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate" data-design-text-token="label-sm">Launch Hook VO</span>
+          </div>
+
+          <div data-bin-type="take" class="bin-item group rounded-md border border-outline-variant bg-surface-container-low p-1.5 flex flex-col gap-1.5">
+            <div class="relative rounded overflow-hidden aspect-video bg-tertiary-container/50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px] text-tertiary">graphic_eq</span>
+              <span class="absolute top-1 left-1 font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-1.5 py-0.5 rounded" data-design-text-token="label-sm">Take</span>
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate" data-design-text-token="label-sm">Footstep Foley</span>
+          </div>
+
+          <div data-bin-type="take" class="bin-item group rounded-md border border-outline-variant bg-surface-container-low p-1.5 flex flex-col gap-1.5">
+            <div class="relative rounded overflow-hidden aspect-video bg-secondary-container/40 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px] text-secondary">music_note</span>
+              <span class="absolute top-1 left-1 font-label text-label-sm bg-secondary-container text-on-secondary-container px-1.5 py-0.5 rounded" data-design-text-token="label-sm">Take</span>
+            </div>
+            <span class="font-label text-label-sm text-on-surface truncate" data-design-text-token="label-sm">Pulse Synth</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Pane: Program Monitor (6 cols) -->
+      <section aria-label="Program video monitor" class="lg:col-span-6 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-md flex flex-col justify-between gap-gutter-md">
+        <div class="relative rounded-md overflow-hidden bg-surface-container aspect-video w-full">
+          <img id="monitor-img" src="https://lh3.googleusercontent.com/aida/ALJJyrAmqI5bpLIuuLHMq1eKAi7PGvYLJNP5QJAX34AG22k4m3CrFqqbppYKnIIC6kC-eLpqOSKtuM3fKrmBcZo9P872N83NoEsKFHNRXPnJA8ZrPkiir7Te4Ht3zci0CoEbFL6juW3EdyGiVlh_Ui8TWPSx-PhK4C4v4IeAz0iN0DxFJSg3GVARU1Dk8WeWR--cSWi4oh5lIbjiwDhzjBZRb1wVYmWKNI5REp8mERNv6FFLVAgHtRS4_Te9VRy3ESONpw" alt="Program monitor preview frame" class="w-full h-full object-cover" data-stitch-original-src="af4eed8ead943213===../../images/scene_rooftop_runner.jpg">
+          <!-- Caption Overlay Preview -->
+          <div class="absolute bottom-4 inset-x-0 flex justify-center pointer-events-none">
+            <span class="font-headline text-headline-md bg-inverse-surface/85 text-inverse-on-surface px-4 py-1 rounded shadow-sm" data-design-text-token="headline-md">BUILT FOR DAWN MILES</span>
+          </div>
+        </div>
+
+        <!-- Program Transport Controls -->
+        <div class="flex items-center justify-between gap-gutter-md px-1">
+          <span id="monitor-timecode" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">00:08:14 / 00:30:00</span>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" aria-label="Step backward" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-low hover:bg-surface-container text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">skip_previous</span>
+            </button>
+            <button type="button" onclick="toggleEditorPlay()" aria-label="Play or pause timeline" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary hover:bg-primary-container cursor-pointer">
+              <span id="editor-play-icon" class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+            </button>
+            <button type="button" aria-label="Step forward" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-low hover:bg-surface-container text-on-surface cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">skip_next</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-mono text-mono-sm bg-surface-container-low border border-outline-variant px-2 py-1 rounded text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">16:9</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Pane: Clip Inspector (3 cols) -->
+      <section aria-label="Clip inspector" class="lg:col-span-3 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col min-w-0">
+            <span id="inspector-clip-type" class="font-label text-label-sm text-secondary" data-design-text-token="label-sm">Scene · Track V1</span>
+            <h2 id="inspector-clip-name" class="font-title text-title-md text-on-surface truncate" data-design-text-token="title-md">Rooftop Runner Cut</h2>
+          </div>
+        </div>
+
+        <!-- Inspector Tabs -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded bg-surface-container border border-outline-variant/60" role="tablist" aria-label="Inspector properties">
+          <button type="button" role="tab" aria-selected="true" onclick="selectInspectorTab(&#39;transform&#39;, this)" class="insp-tab py-1 rounded bg-surface-container-lowest text-on-surface shadow-sm cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Transform</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="selectInspectorTab(&#39;speed&#39;, this)" class="insp-tab py-1 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Speed</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="selectInspectorTab(&#39;audio&#39;, this)" class="insp-tab py-1 rounded text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Audio</span>
+          </button>
+        </div>
+
+        <!-- Inspector Sliders -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Scale</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">100%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container">
+              <div class="h-full w-3/4 rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Playback Speed</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">1.0x</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container">
+              <div class="h-full w-1/2 rounded-full bg-secondary"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Opacity</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">100%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container">
+              <div class="h-full w-full rounded-full bg-primary"></div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-outline-variant/60 flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Color LUT</span>
+            <span class="font-label text-label-sm bg-surface-container-low border border-outline-variant px-2.5 py-1 rounded text-on-surface" data-design-text-token="label-sm">Daylight Crisp</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Lower Multi-Track Timeline (CapCut-style) -->
+    <section aria-label="Multi-track timeline" class="bg-surface-container-lowest border-t border-outline-variant px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
+
+      <!-- Timeline Action Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-1 border-b border-outline-variant/60">
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary-soft text-on-primary-soft cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">near_me</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Select</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_cut</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Razor</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">title</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Add Text</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">subtitles</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Auto Captions</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="inline-flex items-center gap-1 font-label text-label-sm text-primary" data-design-text-token="label-sm">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true" data-original-icon="magnet">circle</span>
+            Snap On
+          </span>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Zoom 100%</span>
+        </div>
+      </div>
+
+      <!-- Timecode Ruler -->
+      <div class="grid grid-cols-12 gap-gutter-sm items-center">
+        <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant px-2" data-design-text-token="mono-sm">Tracks</div>
+        <div class="col-span-10 grid grid-cols-6 font-mono text-mono-sm text-on-surface-variant tabular-nums px-1 border-b border-outline-variant/60 pb-1">
+          <span data-design-text-token="mono-sm">00:00</span>
+          <span data-design-text-token="mono-sm">00:05</span>
+          <span data-design-text-token="mono-sm">00:10</span>
+          <span data-design-text-token="mono-sm">00:15</span>
+          <span data-design-text-token="mono-sm">00:20</span>
+          <span data-design-text-token="mono-sm">00:25</span>
+        </div>
+      </div>
+
+      <!-- Track Lanes Container -->
+      <div class="relative flex flex-col gap-1.5">
+
+        <!-- Playhead Indicator -->
+        <div class="hidden md:block absolute top-0 bottom-0 left-[40%] w-0.5 bg-primary z-10 pointer-events-none"></div>
+
+        <!-- Track T1: Captions / Text -->
+        <div class="grid grid-cols-12 gap-gutter-sm items-center">
+          <div class="col-span-2 flex items-center gap-1.5 px-2 py-2 rounded bg-surface-container-low border border-outline-variant/60">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">title</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">T1 · Text</span>
+          </div>
+          <div class="col-span-10 bg-surface-container-low rounded p-1 grid grid-cols-12 gap-1 min-h-9 items-center">
+            <div class="col-start-3 col-span-4 rounded bg-surface-container-highest border border-outline-variant px-2.5 py-1 truncate">
+              <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">BUILT FOR DAWN MILES</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track V1: Video Scenes & Shots -->
+        <div class="grid grid-cols-12 gap-gutter-sm items-center">
+          <div class="col-span-2 flex items-center gap-1.5 px-2 py-3 rounded bg-surface-container-low border border-outline-variant/60">
+            <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">videocam</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">V1 · Visual</span>
+          </div>
+          <div class="col-span-10 bg-surface-container-low rounded p-1 grid grid-cols-12 gap-1 min-h-12 items-center">
+            <button type="button" onclick="selectTimelineClip(&#39;../../images/shot_sneaker_hero.jpg&#39;, &#39;Hero Sneaker Angle&#39;, &#39;Shot · Track V1&#39;, this)" class="timeline-clip col-span-3 rounded bg-primary-soft border border-primary/30 px-2.5 py-2 flex items-center justify-between gap-1 text-left cursor-pointer">
+              <span class="font-label text-label-sm text-on-primary-soft truncate" data-design-text-token="label-sm">Hero Sneaker</span>
+              <span class="font-mono text-mono-sm text-on-primary-soft shrink-0" data-design-text-token="mono-sm">00:05</span>
+            </button>
+            <button type="button" onclick="selectTimelineClip(&#39;../../images/scene_rooftop_runner.jpg&#39;, &#39;Rooftop Runner Cut&#39;, &#39;Scene · Track V1&#39;, this)" class="timeline-clip col-span-5 rounded bg-secondary-container border-2 border-primary px-2.5 py-2 flex items-center justify-between gap-1 text-left cursor-pointer">
+              <span class="font-label text-label-sm text-on-secondary-container truncate" data-design-text-token="label-sm">Rooftop Runner Cut</span>
+              <span class="font-mono text-mono-sm text-on-secondary-container shrink-0" data-design-text-token="mono-sm">00:12</span>
+            </button>
+            <button type="button" onclick="selectTimelineClip(&#39;../../images/scene_puddle_slowmo.jpg&#39;, &#39;Puddle Slow-Mo&#39;, &#39;Scene · Track V1&#39;, this)" class="timeline-clip col-span-4 rounded bg-secondary-container border border-secondary/30 px-2.5 py-2 flex items-center justify-between gap-1 text-left cursor-pointer">
+              <span class="font-label text-label-sm text-on-secondary-container truncate" data-design-text-token="label-sm">Puddle Slow-Mo</span>
+              <span class="font-mono text-mono-sm text-on-secondary-container shrink-0" data-design-text-token="mono-sm">00:08</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Track A1: Voice & SFX Takes -->
+        <div class="grid grid-cols-12 gap-gutter-sm items-center">
+          <div class="col-span-2 flex items-center gap-1.5 px-2 py-2.5 rounded bg-surface-container-low border border-outline-variant/60">
+            <span class="material-symbols-outlined text-[16px] text-tertiary" aria-hidden="true">record_voice_over</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">A1 · Voice/SFX</span>
+          </div>
+          <div class="col-span-10 bg-surface-container-low rounded p-1 grid grid-cols-12 gap-1 min-h-10 items-center">
+            <div class="col-start-2 col-span-4 rounded bg-tertiary-container border border-tertiary/30 px-2.5 py-1.5 flex items-center justify-between gap-1">
+              <span class="font-label text-label-sm text-on-tertiary-container truncate" data-design-text-token="label-sm">Launch Hook VO</span>
+              <span class="font-mono text-mono-sm text-on-tertiary-container shrink-0" data-design-text-token="mono-sm">00:09</span>
+            </div>
+            <div class="col-start-7 col-span-3 rounded bg-tertiary-container border border-tertiary/30 px-2.5 py-1.5 flex items-center justify-between gap-1">
+              <span class="font-label text-label-sm text-on-tertiary-container truncate" data-design-text-token="label-sm">Footstep Foley</span>
+              <span class="font-mono text-mono-sm text-on-tertiary-container shrink-0" data-design-text-token="mono-sm">00:06</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track A2: Music Bed Take -->
+        <div class="grid grid-cols-12 gap-gutter-sm items-center">
+          <div class="col-span-2 flex items-center gap-1.5 px-2 py-2.5 rounded bg-surface-container-low border border-outline-variant/60">
+            <span class="material-symbols-outlined text-[16px] text-secondary" aria-hidden="true">music_note</span>
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">A2 · Music</span>
+          </div>
+          <div class="col-span-10 bg-surface-container-low rounded p-1 grid grid-cols-12 gap-1 min-h-10 items-center">
+            <div class="col-span-12 rounded bg-secondary-container/60 border border-secondary/30 px-3 py-1.5 flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-secondary-container" data-design-text-token="label-sm">Pulse Synth Bed · 124 BPM</span>
+              <span class="font-mono text-mono-sm text-on-secondary-container tabular-nums" data-design-text-token="mono-sm">00:30</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    var editorPlaying = false;
+
+    function toggleEditorPlay() {
+      editorPlaying = !editorPlaying;
+      document.getElementById('editor-play-icon').textContent = editorPlaying ? 'pause' : 'play_arrow';
+    }
+
+    function selectTimelineClip(imgSrc, name, trackType, activeBtn) {
+      document.getElementById('monitor-img').src = imgSrc;
+      document.getElementById('inspector-clip-name').textContent = name;
+      document.getElementById('inspector-clip-type').textContent = trackType;
+
+      document.querySelectorAll('.timeline-clip').forEach(function (clip) {
+        clip.classList.remove('border-2', 'border-primary');
+        clip.classList.add('border', 'border-secondary/30');
+      });
+      activeBtn.classList.remove('border', 'border-secondary/30');
+      activeBtn.classList.add('border-2', 'border-primary');
+    }
+
+    function filterBin(type, activeTab) {
+      document.querySelectorAll('.bin-tab').forEach(function (tab) {
+        tab.setAttribute('aria-selected', 'false');
+        tab.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        tab.classList.add('text-on-surface-variant');
+      });
+      activeTab.setAttribute('aria-selected', 'true');
+      activeTab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      activeTab.classList.remove('text-on-surface-variant');
+
+      document.querySelectorAll('.bin-item').forEach(function (item) {
+        if (type === 'all' || item.dataset.binType === type) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectInspectorTab(tabName, activeTab) {
+      document.querySelectorAll('.insp-tab').forEach(function (tab) {
+        tab.setAttribute('aria-selected', 'false');
+        tab.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        tab.classList.add('text-on-surface-variant');
+      });
+      activeTab.setAttribute('aria-selected', 'true');
+      activeTab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      activeTab.classList.remove('text-on-surface-variant');
+    }
+  </script>
+
+
+</body></html>

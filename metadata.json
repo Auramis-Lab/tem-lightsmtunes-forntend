@@ -1,0 +1,6 @@
+{
+  "name": "Lights & Tunes",
+  "description": "AI Film & Audio Studio for generating cohesive visual shots, animated scenes, voice/SFX/music takes, multi-track timeline editing, and compute-transparent rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

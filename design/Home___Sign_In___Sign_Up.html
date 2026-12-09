@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lights &amp; Tunes — AI Image, Video &amp; Audio Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="06d6046aaa39a570===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#00666C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#008189',
+        'on-primary-container': '#F4FEFF',
+        'primary-soft': '#C4FBFF',
+        'on-primary-soft': '#002022',
+        'secondary': '#575C82',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#CDD1FE',
+        'on-secondary-container': '#292E51',
+        'tertiary': '#7B5500',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#FFEED9',
+        'on-tertiary-container': '#432C00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#F6FAFA',
+        'on-background': '#171C1D',
+        'surface': '#F6FAFA',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0F4F4',
+        'surface-container': '#EAEFEF',
+        'surface-container-high': '#E4E9E9',
+        'surface-container-highest': '#DFE3E3',
+        'on-surface': '#171C1D',
+        'surface-variant': '#D8E5E6',
+        'on-surface-variant': '#3D494A',
+        'outline': '#6D797A',
+        'outline-variant': '#BCC9CA',
+        'inverse-surface': '#2C3132',
+        'inverse-on-surface': '#EDF2F2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Quicksand"', 'sans-serif'],
+        'headline': ['"Quicksand"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-lg">
+      <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-gutter-lg">
+        <!-- Brand Mark -->
+        <a href="#top" class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">movie_edit</span>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Lights &amp; Tunes</span>
+        </a>
+
+        <!-- Site Links -->
+        <nav aria-label="Landing navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#workflow" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">AI Studios</a>
+          <a href="../timeline-editor/TimelineEditor.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Timeline Editor</a>
+          <a href="../ai-audio-studio/AIAudioStudio.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Voice Cloning</a>
+          <a href="../home-hub/HomeDashboard.html" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change" data-design-text-token="label-lg">Project Hub</a>
+        </nav>
+
+        <!-- Auth Actions -->
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="switchAuthTab(&#39;signin&#39;)" class="inline-flex items-center justify-center px-4 py-2 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="switchAuthTab(&#39;signup&#39;)" class="inline-flex items-center justify-center px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-container shadow-sm transition-colors duration-state-change cursor-pointer">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign Up Free</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Hero + Sign In / Sign Up Section -->
+    <main id="top" class="flex-1 px-page-margin py-section max-w-[1280px] w-full mx-auto flex flex-col gap-section">
+
+      <section aria-label="Studio introduction and authentication" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+        <!-- Left Column: Hero Value Proposition & Media Showcase (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm flex-wrap">
+              <span class="font-label text-label-sm bg-primary-soft text-on-primary-soft px-3 py-1 rounded-full" data-design-text-token="label-sm">Shots · AI Image</span>
+              <span class="font-label text-label-sm bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full" data-design-text-token="label-sm">Scenes · AI Video</span>
+              <span class="font-label text-label-sm bg-tertiary-container text-on-tertiary-container px-3 py-1 rounded-full" data-design-text-token="label-sm">Takes · Voice, SFX &amp; Music</span>
+            </div>
+
+            <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Direct Shots, Scenes, and Takes in one daylight studio.
+            </h1>
+
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Generate AI images, video, cloned voiceovers, foley SFX, and music—then cut everything together on a multi-track timeline built for creators and production teams.
+            </p>
+          </div>
+
+          <!-- 3-Frame Visual Preview Strip -->
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-2 shadow-sm flex flex-col gap-1.5">
+              <div class="rounded-md overflow-hidden aspect-video bg-surface-container">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSN-EQPVvW3TKev6CpmMHOkYzPcjZt6Zvr9EVroYm3sSA1I2cCsuSOJUEaJKEZNQouXHYPFCS2_jiNq-YU9xTL9c6aYbRpBAWnJvPIkkpZSZEqdbW0GUnaFAhISmwaE5Vgv1sKUeIHba7rZ99CMZALi2Lq8mSt1ZUiu7_oiImZglq-HODXnFzqCwLhvNrQ9jL_I8hk66yFnKDCtkV9178JHNsrfwPf3s3U31EQOg5vh943qBtxXb8cF-hvhQ" alt="AI Image Shot example" class="w-full h-full object-cover" data-stitch-original-src="2d1da250b493986d===../../images/shot_sneaker_hero.jpg">
+              </div>
+              <div class="flex items-center justify-between px-1">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Shot · 4K</span>
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">16:9</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-2 shadow-sm flex flex-col gap-1.5">
+              <div class="rounded-md overflow-hidden aspect-video bg-surface-container">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAmqI5bpLIuuLHMq1eKAi7PGvYLJNP5QJAX34AG22k4m3CrFqqbppYKnIIC6kC-eLpqOSKtuM3fKrmBcZo9P872N83NoEsKFHNRXPnJA8ZrPkiir7Te4Ht3zci0CoEbFL6juW3EdyGiVlh_Ui8TWPSx-PhK4C4v4IeAz0iN0DxFJSg3GVARU1Dk8WeWR--cSWi4oh5lIbjiwDhzjBZRb1wVYmWKNI5REp8mERNv6FFLVAgHtRS4_Te9VRy3ESONpw" alt="AI Video Scene example" class="w-full h-full object-cover" data-stitch-original-src="af4eed8ead943213===../../images/scene_rooftop_runner.jpg">
+              </div>
+              <div class="flex items-center justify-between px-1">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Scene · 24fps</span>
+                <span class="font-mono text-mono-sm text-secondary" data-design-text-token="mono-sm">00:12</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-2 shadow-sm flex flex-col gap-1.5">
+              <div class="rounded-md overflow-hidden aspect-video bg-surface-container">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpsdnxwP2yrgSrKGUtgNEkp8cn19DBaxKHVUVQZ_f6a9N67JUbNSmI_bTXwTdEEZAt6IQk6kznLj0WsRNe8MGYgW7XcAkHJeLSthKiYSPc5xWFO_B0btOWFQbL0xt8H6Ht4FMBnSfkm22eQZgS5vDRXnAz5ZkN49eqUktPbT4S9Dvaxn5hzwqe9yfKNnYEBKmeUA99wY_mpOJTnVMtk7e5K9SHJxwoRrR8vtrEx9s8HvtoYR2yTs41fVF5NA" alt="Timeline Cut example" class="w-full h-full object-cover" data-stitch-original-src="2ca4e7dbb216731c===../../images/proj_espresso_spot.jpg">
+              </div>
+              <div class="flex items-center justify-between px-1">
+                <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Timeline Cut</span>
+                <span class="font-mono text-mono-sm text-tertiary" data-design-text-token="mono-sm">00:30</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Sign In / Sign Up Card (5 cols) -->
+        <div class="lg:col-span-5 bg-surface-container-lowest rounded-lg border border-outline-variant p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+
+          <!-- Auth Mode Tabs: Sign In | Sign Up -->
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-md bg-surface-container border border-outline-variant/60" role="tablist" aria-label="Account access">
+            <button role="tab" id="auth-tab-signin" aria-selected="true" aria-controls="auth-panel-signin" onclick="switchAuthTab(&#39;signin&#39;)" class="py-2 rounded bg-surface-container-lowest text-on-surface shadow-sm transition-colors duration-state-change cursor-pointer">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In</span>
+            </button>
+            <button role="tab" id="auth-tab-signup" aria-selected="false" aria-controls="auth-panel-signup" onclick="switchAuthTab(&#39;signup&#39;)" class="py-2 rounded text-on-surface-variant hover:text-on-surface transition-colors duration-state-change cursor-pointer">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign Up</span>
+            </button>
+          </div>
+
+          <!-- Panel 1: Sign In Form -->
+          <form id="auth-panel-signin" role="tabpanel" aria-labelledby="auth-tab-signin" onsubmit="handleAuthSubmit(event)" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Welcome back</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sign in to open your Projects, Shots, Scenes, and Takes.</p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="signin-email" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Email</label>
+              <input id="signin-email" type="email" required placeholder="maya@lightsntunes.com" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="signin-password" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Password</label>
+                <a href="#reset" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">Forgot password?</a>
+              </div>
+              <div class="relative flex items-center">
+                <input id="signin-password" type="password" required placeholder="Enter your password" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 pr-10 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+                <button type="button" onclick="togglePassword(&#39;signin-password&#39;, this)" aria-label="Toggle password visibility" class="absolute right-2.5 text-on-surface-variant hover:text-on-surface cursor-pointer">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container shadow-sm transition-colors duration-state-change cursor-pointer mt-1">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Sign In to Studio</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+
+            <div class="flex items-center gap-gutter-sm py-1">
+              <span class="flex-1 h-px bg-outline-variant/60"></span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">or continue with</span>
+              <span class="flex-1 h-px bg-outline-variant/60"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <a href="../home-hub/HomeDashboard.html" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container-low border border-outline-variant hover:bg-surface-container text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">account_circle</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Google</span>
+              </a>
+              <a href="../home-hub/HomeDashboard.html" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container-low border border-outline-variant hover:bg-surface-container text-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px] text-on-surface" aria-hidden="true">code</span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">GitHub</span>
+              </a>
+            </div>
+          </form>
+
+          <!-- Panel 2: Sign Up Form (Hidden by default) -->
+          <form id="auth-panel-signup" role="tabpanel" aria-labelledby="auth-tab-signup" onsubmit="handleAuthSubmit(event)" class="hidden flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Create your studio</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Start with 200 free render credits for Shots, Scenes, and Takes.</p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-name" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Full Name</label>
+              <input id="signup-name" type="text" required placeholder="Maya Lin" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-email" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Work Email</label>
+              <input id="signup-email" type="email" required placeholder="maya@lightsntunes.com" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="signup-password" class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Password</label>
+              <input id="signup-password" type="password" required placeholder="At least 8 characters" class="w-full rounded-md bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-container shadow-sm transition-colors duration-state-change cursor-pointer mt-1">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Create Free Account</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+
+        </div>
+      </section>
+
+      <!-- Studio Capabilities Strip (4-column compact overview) -->
+      <section id="workflow" aria-label="Studio workflow capabilities" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg pt-gutter-lg border-t border-outline-variant/60">
+        <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-4 flex flex-col gap-2">
+          <div class="w-8 h-8 rounded bg-primary-soft text-on-primary-soft flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Shots · AI Image</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">4K product and editorial frames with multi-model selection and batch variations.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-4 flex flex-col gap-2">
+          <div class="w-8 h-8 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">videocam</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Scenes · AI Video</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Text-to-Scene and Shot-to-Scene animation with camera motion and 60fps output.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-4 flex flex-col gap-2">
+          <div class="w-8 h-8 rounded bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">graphic_eq</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Takes · Voice &amp; Audio</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Voice cloning, foley SFX, and 124 BPM music beds normalized to -14 LUFS.</p>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-4 flex flex-col gap-2">
+          <div class="w-8 h-8 rounded bg-surface-container text-on-surface flex items-center justify-center">
+            <span class="material-symbols-outlined text-[18px]">view_timeline</span>
+          </div>
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">CapCut-style Timeline</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Multi-track video, voiceover, SFX, and auto-captions with 4K social export.</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function switchAuthTab(mode) {
+      var signinTab = document.getElementById('auth-tab-signin');
+      var signupTab = document.getElementById('auth-tab-signup');
+      var signinPanel = document.getElementById('auth-panel-signin');
+      var signupPanel = document.getElementById('auth-panel-signup');
+
+      if (mode === 'signin') {
+        signinTab.setAttribute('aria-selected', 'true');
+        signinTab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        signinTab.classList.remove('text-on-surface-variant');
+
+        signupTab.setAttribute('aria-selected', 'false');
+        signupTab.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        signupTab.classList.add('text-on-surface-variant');
+
+        signinPanel.classList.remove('hidden');
+        signinPanel.classList.add('flex');
+        signupPanel.classList.add('hidden');
+        signupPanel.classList.remove('flex');
+      } else {
+        signupTab.setAttribute('aria-selected', 'true');
+        signupTab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        signupTab.classList.remove('text-on-surface-variant');
+
+        signinTab.setAttribute('aria-selected', 'false');
+        signinTab.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+        signinTab.classList.add('text-on-surface-variant');
+
+        signupPanel.classList.remove('hidden');
+        signupPanel.classList.add('flex');
+        signinPanel.classList.add('hidden');
+        signinPanel.classList.remove('flex');
+      }
+    }
+
+    function togglePassword(inputId, btn) {
+      var input = document.getElementById(inputId);
+      var icon = btn.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      window.location.href = '../home-hub/HomeDashboard.html';
+    }
+  </script>
+
+
+</body></html>
