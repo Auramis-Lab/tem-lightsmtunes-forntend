@@ -135,7 +135,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
 - **3. Recent Creations Across All Projects**:
   - Cross-project asset strip with `All / Shots / Scenes / Takes` tabs, inline rename pencil on every Shot/Scene/Take, project attribution label, `Open`, and `+ Timeline` actions.
 - **4. All Projects Grid**:
-  - Category filter chips (`All Projects`, `Commercials`, `Music Videos`, `Social Reels`, `Product Shots`). Clicking any project opens its dedicated **Project Space**.
+  - Category filter chips (`All Projects`, `Commercials`, `Music Videos`, `Social Reels`, `Product Shots`, `Game Video`). Clicking any project opens its dedicated **Project Space**.
 - **Choose Project / New Project Popup (`ProjectPickerModal`)**:
   - Two-tab modal (**Existing Projects** and **Start New Project**) triggered from Dashboard creation shortcuts or the `+ New` button in any AI Studio header. Brand-new projects open with a clean empty stage ready for the first Shot, Scene, or Audio Take.
 
@@ -182,8 +182,8 @@ Users can switch between three complete studio themes in **Settings → Studio A
 **Purpose:** Animate anchored Shots or text prompts into HDR10 cinematic motion Scenes with real-time compute-second pricing math.
 - **Header Controls**: Modality Switcher (`Video · Scene` active) + `Timeline` button.
 - **Left Control Panel**:
-  - `Shot-to-Scene` / `Text-to-Scene` mode toggle.
-  - **Start Frame Anchor Card** (`Shot-to-Scene` mode): Shows anchored shot thumbnail & specs + `Swap Shot` button (opens Start Frame picker modal).
+  - `Image-to-Video` / `Text-to-Video` mode toggle.
+  - **Start & End Image Upload Slots** (`Image-to-Video` mode): Side-by-side **Start Image** and optional **End Image** keyframe cards with direct device upload (`Upload`), project shot picker (`Shots`), preview thumbnails, and clear controls.
   - **AI Video Model Selector**: `Wan2.2` (`A100 ×2`), `LTX-2.5` (`L40S ×1`), `LongCat-Video` (`B300 ×6`).
   - `Motion & Scene Direction` textarea.
   - **Camera Motion Single-Select Chips**: `Low Tracking Dolly`, `180° Orbital Push`, `Slow Macro Pan`, `Handheld Sprint`, `Crane Reveal`, `Locked Tripod`.
@@ -349,7 +349,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
 5. Inspect the result on the stage, try **Inpaint / Edit** or **Upscale 4×**, or click **Animate to Scene** to carry that exact shot directly into the Video Studio as your start frame. *(Alternatively, switch to **Upload Plate** to import an image from your device.)*
 
 ### 4.4 Animating Motion Scenes (AI Video Studio)
-1. In **Create · Scenes**, confirm your anchored shot in **Start Frame Anchor** (or click **Swap Shot** to pick another frame, or switch to **Text-to-Scene**).
+1. In **Create · Scenes**, attach a **Start Image** (and optional **End Image**) by uploading from your device or picking a project shot in **Image-to-Video** mode, or switch to **Text-to-Video**.
 2. Choose a video model (`Wan2.2`, `LTX-2.5`, or `LongCat-Video`), pick a camera motion chip, frame rate, resolution (`4K` unlocks on `LongCat-Video`), toggle **HDR10**, and drag the **Scene Duration** slider while watching the real-time compute formula update.
 3. Click **Generate Scene**. Preview the scene using the player's Play/Pause and timeline scrubber, click **Extend +4s**, jump to **Generate Foley Take**, or click **Send to Timeline**.
 

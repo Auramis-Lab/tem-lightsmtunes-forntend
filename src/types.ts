@@ -45,7 +45,7 @@ export interface ProjectItem {
   aspectRatio: string;
   fps: string;
   duration: string;
-  category: 'Commercials' | 'Music Videos' | 'Social Reels' | 'Product Shots';
+  category: 'Commercials' | 'Music Videos' | 'Social Reels' | 'Product Shots' | 'Game Video';
   thumbnailUrl: string;
   shotsCount: number;
   scenesCount: number;

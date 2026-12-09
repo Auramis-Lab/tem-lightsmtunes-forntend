@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
 import { MediaImage } from '../components/MediaImage';
 import { DestinationPicker } from '../components/DestinationPicker';
@@ -21,6 +21,12 @@ const CAMERA_MOTIONS = [
   'Locked Tripod',
 ];
 
+interface AttachedFrame {
+  id?: string;
+  title: string;
+  url: string;
+}
+
 export const AIVideoStudioScreen: React.FC = () => {
   const {
     activeProject,
@@ -29,6 +35,7 @@ export const AIVideoStudioScreen: React.FC = () => {
     setAnchorShotId,
     setScreen,
     startGenerationJob,
+    addAssetToProject,
     renameAsset,
     addClipToTimeline,
     showToast,
@@ -37,12 +44,16 @@ export const AIVideoStudioScreen: React.FC = () => {
   const shots = useMemo(() => activeProjectAssets.filter((a) => a.kind === 'shot'), [activeProjectAssets]);
   const scenes = useMemo(() => activeProjectAssets.filter((a) => a.kind === 'scene'), [activeProjectAssets]);
 
-  const [mode, setMode] = useState<'shot-to-scene' | 'text-to-scene'>(
-    shots.length > 0 ? 'shot-to-scene' : 'text-to-scene'
-  );
+  const [mode, setMode] = useState<'image-to-video' | 'text-to-video'>('image-to-video');
   const [selectedSceneId, setSelectedSceneId] = useState<string>(scenes[0]?.id || '');
   const [sceneName, setSceneName] = useState('');
-  const [swapModalOpen, setSwapModalOpen] = useState(false);
+  const [pickerTarget, setPickerTarget] = useState<'start' | 'end' | null>(null);
+
+  const [startCleared, setStartCleared] = useState(false);
+  const [customStartFrame, setCustomStartFrame] = useState<AttachedFrame | null>(null);
+  const [endFrame, setEndFrame] = useState<AttachedFrame | null>(null);
+  const startUploadRef = useRef<HTMLInputElement>(null);
+  const endUploadRef = useRef<HTMLInputElement>(null);
 
   const [modelId, setModelId] = useState('Wan2.2');
   const [prompt, setPrompt] = useState(scenes[0]?.prompt || '');
@@ -60,15 +71,22 @@ export const AIVideoStudioScreen: React.FC = () => {
   useEffect(() => {
     setSelectedSceneId(scenes[0]?.id || '');
     setPrompt(scenes[0]?.prompt || '');
-    setMode(shots.length > 0 ? 'shot-to-scene' : 'text-to-scene');
     setFps(activeProject.fps || '30fps');
     setSceneName('');
+    setCustomStartFrame(null);
+    setEndFrame(null);
+    setStartCleared(false);
     setPlaying(false);
     setPlayhead(0);
   }, [activeProject.id]);
 
   const activeModel = VIDEO_MODELS.find((m) => m.id === modelId) || VIDEO_MODELS[0];
   const anchorShot = shots.find((s) => s.id === anchorShotId) || shots[0];
+  const activeStartFrame: AttachedFrame | null = customStartFrame
+    ? customStartFrame
+    : !startCleared && anchorShot
+    ? { id: anchorShot.id, title: anchorShot.title, url: anchorShot.url }
+    : null;
   const selectedScene = scenes.find((s) => s.id === selectedSceneId) || scenes[0];
 
   const fpsFactor = fps === '60fps' ? 1.45 : fps === '30fps' ? 1.1 : 1.0;
@@ -84,6 +102,37 @@ export const AIVideoStudioScreen: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [playing, durationSec]);
 
+  const handleUploadFrame = async (
+    target: 'start' | 'end',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const cleanName = file.name.replace(/\.[^.]+$/, '');
+    const saved = await addAssetToProject({
+      projectId: activeProject.id,
+      kind: 'shot',
+      title: cleanName,
+      model: 'Uploaded Frame',
+      prompt: `Uploaded ${target} keyframe for ${activeProject.name}`,
+      url,
+      specs: `${activeProject.aspectRatio} · ${target === 'start' ? 'Start' : 'End'} Frame`,
+      badge: 'Uploaded',
+    });
+
+    if (target === 'start') {
+      setCustomStartFrame({ id: saved.id, title: saved.title, url: saved.url });
+      setAnchorShotId(saved.id);
+      setStartCleared(false);
+      showToast(`Attached Start Image "${saved.title}"`);
+    } else {
+      setEndFrame({ id: saved.id, title: saved.title, url: saved.url });
+      showToast(`Attached End Image "${saved.title}"`);
+    }
+    e.target.value = '';
+  };
+
   const handleGenerateScene = async () => {
     setGenerating(true);
     const pool = [
@@ -93,21 +142,33 @@ export const AIVideoStudioScreen: React.FC = () => {
       MEDIA.skincareReel,
     ];
     const previewUrl =
-      mode === 'shot-to-scene' && anchorShot
-        ? anchorShot.url
+      mode === 'image-to-video' && activeStartFrame
+        ? activeStartFrame.url
         : pool[scenes.length % pool.length];
     const nextNum = String(scenes.length + 1).padStart(2, '0');
     const finalTitle = sceneName.trim() || `Scene ${nextNum} · ${cameraMotion}`;
+    const keyframeSuffix =
+      mode === 'image-to-video'
+        ? activeStartFrame && endFrame
+          ? ' · Start→End'
+          : activeStartFrame
+          ? ' · I2V'
+          : ''
+        : ' · T2V';
     const { asset } = await startGenerationJob({
       projectId: activeProject.id,
       title: finalTitle,
       model: activeModel.id,
-      specs: `${resolution} · ${fps} · ${durationSec}.0s${hdr10 ? ' · HDR10' : ''}`,
+      specs: `${resolution} · ${fps} · ${durationSec}.0s${hdr10 ? ' · HDR10' : ''}${keyframeSuffix}`,
       workerTier: activeModel.tier,
       multiplier: activeModel.mult,
       estimatedActiveSec: estActiveSec,
       kind: 'scene',
-      prompt: prompt.trim() || `${finalTitle} for ${activeProject.name}`,
+      prompt:
+        prompt.trim() ||
+        (mode === 'image-to-video' && activeStartFrame && endFrame
+          ? `Smooth camera transition from "${activeStartFrame.title}" to "${endFrame.title}" for ${activeProject.name}`
+          : `${finalTitle} for ${activeProject.name}`),
       previewUrl,
       duration: `00:0${durationSec}.0`.replace('00:010', '00:10'),
     });
@@ -181,25 +242,25 @@ export const AIVideoStudioScreen: React.FC = () => {
           <div className="flex p-1 rounded-lg bg-surface-container-low border border-outline-variant/70">
             <button
               type="button"
-              onClick={() => setMode('shot-to-scene')}
+              onClick={() => setMode('image-to-video')}
               className={`flex-1 py-1.5 rounded-md text-label-lg font-semibold transition-colors cursor-pointer ${
-                mode === 'shot-to-scene'
+                mode === 'image-to-video'
                   ? 'bg-surface-container-lowest text-on-surface shadow-subtle'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              Shot-to-Scene
+              Image-to-Video
             </button>
             <button
               type="button"
-              onClick={() => setMode('text-to-scene')}
+              onClick={() => setMode('text-to-video')}
               className={`flex-1 py-1.5 rounded-md text-label-lg font-semibold transition-colors cursor-pointer ${
-                mode === 'text-to-scene'
+                mode === 'text-to-video'
                   ? 'bg-surface-container-lowest text-on-surface shadow-subtle'
                   : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              Text-to-Scene
+              Text-to-Video
             </button>
           </div>
 
@@ -217,52 +278,169 @@ export const AIVideoStudioScreen: React.FC = () => {
             />
           </div>
 
-          {/* Start Frame Shot Anchor */}
-          {mode === 'shot-to-scene' &&
-            (anchorShot ? (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-label-sm font-semibold uppercase tracking-wider text-outline">
-                    Start Frame Anchor
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setSwapModalOpen(true)}
-                    className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
-                  >
-                    Swap Shot
-                  </button>
-                </div>
-                <div className="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant/80 flex items-center gap-3">
-                  <div className="w-16 h-11 rounded-md overflow-hidden border border-outline-variant shrink-0">
-                    <MediaImage
-                      src={anchorShot.url}
-                      alt={anchorShot.title}
-                      className="w-full h-full object-cover"
-                    />
+          {/* Start & End Keyframe Image Uploads (Image-to-Video mode) */}
+          {mode === 'image-to-video' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-label-sm font-semibold uppercase tracking-wider text-outline">
+                  Start &amp; End Images
+                </label>
+                <span className="text-[11px] text-outline">Upload or pick from project</span>
+              </div>
+
+              <input
+                ref={startUploadRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleUploadFrame('start', e)}
+                className="hidden"
+              />
+              <input
+                ref={endUploadRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleUploadFrame('end', e)}
+                className="hidden"
+              />
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {/* Start Image Slot */}
+                <div className="rounded-lg bg-surface-container-low border border-outline-variant/80 p-2 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface">
+                      Start Image
+                    </span>
+                    {activeStartFrame && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCustomStartFrame(null);
+                          setStartCleared(true);
+                        }}
+                        className="text-outline hover:text-error cursor-pointer"
+                        title="Remove Start Image"
+                        aria-label="Remove Start Image"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">close</span>
+                      </button>
+                    )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-label-lg font-semibold text-on-surface truncate">
-                      {anchorShot.title}
+
+                  {activeStartFrame ? (
+                    <div className="space-y-1.5">
+                      <div className="aspect-[16/10] rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+                        <MediaImage
+                          src={activeStartFrame.url}
+                          alt={activeStartFrame.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="text-[11px] font-medium text-on-surface truncate">
+                        {activeStartFrame.title}
+                      </div>
                     </div>
-                    <div className="font-mono text-mono-sm text-outline truncate">
-                      {anchorShot.specs}
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => startUploadRef.current?.click()}
+                      className="w-full aspect-[16/10] rounded-md border border-dashed border-outline-variant hover:border-primary bg-surface-container-lowest/70 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+                      <span className="text-[11px] font-semibold">Upload Start</span>
+                    </button>
+                  )}
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => startUploadRef.current?.click()}
+                      className="flex-1 h-7 px-2 rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary text-[11px] font-semibold text-on-surface inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[14px] text-primary">upload</span>
+                      <span>Upload</span>
+                    </button>
+                    {shots.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setPickerTarget('start')}
+                        className="h-7 px-2 rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary text-[11px] font-semibold text-primary cursor-pointer"
+                        title="Pick from project shots"
+                      >
+                        Shots
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* End Image Slot (Optional) */}
+                <div className="rounded-lg bg-surface-container-low border border-outline-variant/80 p-2 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-on-surface">
+                      End Image
+                    </span>
+                    {endFrame ? (
+                      <button
+                        type="button"
+                        onClick={() => setEndFrame(null)}
+                        className="text-outline hover:text-error cursor-pointer"
+                        title="Remove End Image"
+                        aria-label="Remove End Image"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">close</span>
+                      </button>
+                    ) : (
+                      <span className="text-[10px] text-outline">Optional</span>
+                    )}
+                  </div>
+
+                  {endFrame ? (
+                    <div className="space-y-1.5">
+                      <div className="aspect-[16/10] rounded-md overflow-hidden border border-outline-variant bg-surface-container">
+                        <MediaImage
+                          src={endFrame.url}
+                          alt={endFrame.title}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="text-[11px] font-medium text-on-surface truncate">
+                        {endFrame.title}
+                      </div>
                     </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => endUploadRef.current?.click()}
+                      className="w-full aspect-[16/10] rounded-md border border-dashed border-outline-variant hover:border-primary bg-surface-container-lowest/70 flex flex-col items-center justify-center gap-1 text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[20px]">add_photo_alternate</span>
+                      <span className="text-[11px] font-semibold">Upload End</span>
+                    </button>
+                  )}
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => endUploadRef.current?.click()}
+                      className="flex-1 h-7 px-2 rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary text-[11px] font-semibold text-on-surface inline-flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[14px] text-primary">upload</span>
+                      <span>Upload</span>
+                    </button>
+                    {shots.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setPickerTarget('end')}
+                        className="h-7 px-2 rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary text-[11px] font-semibold text-primary cursor-pointer"
+                        title="Pick from project shots"
+                      >
+                        Shots
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
-            ) : (
-              <div className="p-3 rounded-lg bg-surface-container-low border border-dashed border-outline-variant text-[12px] text-on-surface-variant flex items-center justify-between gap-2">
-                <span>No shots in {activeProject.name} yet. Switch to Text-to-Scene or create a Shot first.</span>
-                <button
-                  type="button"
-                  onClick={() => setScreen('image')}
-                  className="text-primary font-semibold hover:underline shrink-0 cursor-pointer"
-                >
-                  Create Shot
-                </button>
-              </div>
-            ))}
+            </div>
+          )}
 
           {/* Video Model Selector */}
           <div className="space-y-1.5">
@@ -336,21 +514,21 @@ export const AIVideoStudioScreen: React.FC = () => {
           </div>
 
           {/* Frame Rate & Resolution */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-3">
             <div className="space-y-1.5">
               <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
                 Frame Rate
               </label>
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid grid-cols-3 gap-2">
                 {['24fps', '30fps', '60fps'].map((f) => (
                   <button
                     key={f}
                     type="button"
                     onClick={() => setFps(f)}
-                    className={`h-8 rounded-md font-mono text-[11px] border cursor-pointer ${
+                    className={`h-9 px-2.5 rounded-md font-mono text-[12px] whitespace-nowrap border transition-colors cursor-pointer ${
                       fps === f
                         ? 'bg-primary-soft text-on-primary-soft border-primary font-semibold'
-                        : 'bg-surface-container-low text-on-surface-variant border-outline-variant'
+                        : 'bg-surface-container-low text-on-surface-variant border-outline-variant hover:border-primary'
                     }`}
                   >
                     {f}
@@ -360,10 +538,19 @@ export const AIVideoStudioScreen: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
-                Resolution
-              </label>
-              <div className="grid grid-cols-4 gap-1">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+                  Resolution
+                </label>
+                {modelId !== 'LongCat-Video' && (
+                  <span className="text-[11px] text-outline">
+                    {modelId === 'LTX-2.5'
+                      ? '2K/4K need Wan2.2 or LongCat'
+                      : '4K requires LongCat-Video'}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-4 gap-2">
                 {['720p', '1080p', '2K', '4K'].map((res) => {
                   const locked =
                     (res === '4K' && modelId !== 'LongCat-Video') ||
@@ -374,13 +561,19 @@ export const AIVideoStudioScreen: React.FC = () => {
                       type="button"
                       disabled={locked}
                       onClick={() => setResolution(res)}
-                      title={locked ? 'Switch to LongCat-Video (B300) for 4K output' : res}
-                      className={`h-8 rounded-md font-mono text-[11px] border ${
+                      title={
+                        locked
+                          ? res === '4K'
+                            ? 'Switch to LongCat-Video (B300) for 4K output'
+                            : 'Switch to Wan2.2 or LongCat-Video for 2K output'
+                          : res
+                      }
+                      className={`h-9 px-2 rounded-md font-mono text-[12px] whitespace-nowrap border transition-colors ${
                         locked
                           ? 'bg-surface-container text-outline/50 border-outline-variant/50 cursor-not-allowed'
                           : resolution === res
                           ? 'bg-primary-soft text-on-primary-soft border-primary font-semibold cursor-pointer'
-                          : 'bg-surface-container-low text-on-surface-variant border-outline-variant cursor-pointer'
+                          : 'bg-surface-container-low text-on-surface-variant border-outline-variant hover:border-primary cursor-pointer'
                       }`}
                     >
                       {res}
@@ -654,46 +847,87 @@ export const AIVideoStudioScreen: React.FC = () => {
         </section>
       </div>
 
-      {/* Swap Anchor Shot Modal */}
-      {swapModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/45 backdrop-blur-[1px]">
-          <div className="w-full max-w-lg rounded-xl bg-surface-container-lowest border border-outline-variant shadow-modal p-5 space-y-4">
+      {/* Select Start / End Image from Project Shots Modal */}
+      {pickerTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-inverse-surface/45 backdrop-blur-[1px]"
+          onClick={() => setPickerTarget(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-xl bg-surface-container-lowest border border-outline-variant shadow-modal p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-headline-md font-bold text-on-surface">
-                Select Start Frame Anchor
+                Select {pickerTarget === 'start' ? 'Start' : 'End'} Image
               </h2>
               <button
                 type="button"
-                onClick={() => setSwapModalOpen(false)}
+                onClick={() => setPickerTarget(null)}
                 className="p-1 rounded-md text-on-surface-variant hover:bg-surface-container cursor-pointer"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 max-h-80 overflow-y-auto">
-              {shots.map((shot) => (
-                <button
-                  key={shot.id}
-                  type="button"
-                  onClick={() => {
-                    setAnchorShotId(shot.id);
-                    setSwapModalOpen(false);
-                    showToast(`Start frame swapped to ${shot.title}`);
-                  }}
-                  className={`text-left rounded-lg overflow-hidden border transition-all cursor-pointer ${
-                    shot.id === anchorShotId
-                      ? 'border-primary ring-2 ring-primary/25'
-                      : 'border-outline-variant hover:border-primary'
-                  }`}
-                >
-                  <div className="aspect-[16/10] bg-surface-container">
-                    <MediaImage src={shot.url} alt={shot.title} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="p-2 text-[12px] font-semibold text-on-surface truncate">
-                    {shot.title}
-                  </div>
-                </button>
-              ))}
+              {shots.map((shot) => {
+                const isSelected =
+                  pickerTarget === 'start'
+                    ? activeStartFrame?.id === shot.id
+                    : endFrame?.id === shot.id;
+                return (
+                  <button
+                    key={shot.id}
+                    type="button"
+                    onClick={() => {
+                      if (pickerTarget === 'start') {
+                        setCustomStartFrame({ id: shot.id, title: shot.title, url: shot.url });
+                        setAnchorShotId(shot.id);
+                        setStartCleared(false);
+                        showToast(`Start Image set to "${shot.title}"`);
+                      } else {
+                        setEndFrame({ id: shot.id, title: shot.title, url: shot.url });
+                        showToast(`End Image set to "${shot.title}"`);
+                      }
+                      setPickerTarget(null);
+                    }}
+                    className={`text-left rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-primary ring-2 ring-primary/25'
+                        : 'border-outline-variant hover:border-primary'
+                    }`}
+                  >
+                    <div className="aspect-[16/10] bg-surface-container">
+                      <MediaImage src={shot.url} alt={shot.title} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="p-2 text-[12px] font-semibold text-on-surface truncate">
+                      {shot.title}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="pt-2 border-t border-outline-variant/60 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = pickerTarget;
+                  setPickerTarget(null);
+                  if (target === 'start') startUploadRef.current?.click();
+                  else endUploadRef.current?.click();
+                }}
+                className="text-label-lg font-semibold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[17px]">upload</span>
+                <span>Upload from device instead</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPickerTarget(null)}
+                className="h-8 px-3 rounded-md border border-outline-variant text-label-sm font-medium text-on-surface cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

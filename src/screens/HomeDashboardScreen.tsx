@@ -12,6 +12,7 @@ const CATEGORIES: Array<'All Projects' | ProjectItem['category']> = [
   'Music Videos',
   'Social Reels',
   'Product Shots',
+  'Game Video',
 ];
 
 const LAUNCHPAD_TOOLS: Array<{
@@ -681,6 +682,7 @@ export const HomeDashboardScreen: React.FC = () => {
                   <option value="Music Videos">Music Videos</option>
                   <option value="Social Reels">Social Reels</option>
                   <option value="Product Shots">Product Shots</option>
+                  <option value="Game Video">Game Video</option>
                 </select>
               </div>
 
