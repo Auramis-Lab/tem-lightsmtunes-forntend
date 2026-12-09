@@ -2,6 +2,7 @@ export type ScreenId =
   | 'landing'
   | 'pending'
   | 'hub'
+  | 'project'
   | 'image'
   | 'video'
   | 'audio'

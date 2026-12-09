@@ -247,7 +247,7 @@ export const CreatorProfileScreen: React.FC = () => {
                   onClick={() => setScreen('hub')}
                   className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
                 >
-                  View Hub →
+                  View Dashboard →
                 </button>
               </div>
               <div className="divide-y divide-outline-variant/50">

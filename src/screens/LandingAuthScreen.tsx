@@ -48,7 +48,7 @@ export const LandingAuthScreen: React.FC = () => {
               onClick={() => enterStudioDemo('approved')}
               className="hover:text-on-surface transition-colors cursor-pointer"
             >
-              Live Studio Hub
+              Studio Dashboard
             </button>
             <button
               type="button"

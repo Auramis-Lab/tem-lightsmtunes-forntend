@@ -1,6 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
 import { MediaImage } from '../components/MediaImage';
+import { DestinationPicker } from '../components/DestinationPicker';
+import { InlineRename } from '../components/InlineRename';
 import { useStudio } from '../context/StudioContext';
 import { MEDIA } from '../data/seedData';
 
@@ -33,6 +35,7 @@ export const AIImageStudioScreen: React.FC = () => {
     setScreen,
     startGenerationJob,
     addAssetToProject,
+    renameAsset,
     addClipToTimeline,
     setAnchorShotId,
     showToast,
@@ -43,21 +46,27 @@ export const AIImageStudioScreen: React.FC = () => {
     [activeProjectAssets]
   );
 
-  const [selectedShotId, setSelectedShotId] = useState<string>(shots[0]?.id || 'asset_shot_hero');
+  const [selectedShotId, setSelectedShotId] = useState<string>(shots[0]?.id || '');
+  const [shotName, setShotName] = useState('');
   const [mode, setMode] = useState<'create' | 'upload'>('create');
   const [modelId, setModelId] = useState(IMAGE_MODELS[0].id);
-  const [prompt, setPrompt] = useState(
-    'Macro commercial product shot of an obsidian and copper running sneaker resting on rain-slicked city asphalt at golden hour, soft rim lighting, crisp knit mesh texture, 85mm f/1.8 lens.'
-  );
-  const [excludePrompt, setExcludePrompt] = useState('blurry laces, watermark, oversaturated neon, distorted sole');
+  const [prompt, setPrompt] = useState(shots[0]?.prompt || '');
+  const [excludePrompt, setExcludePrompt] = useState('blurry edges, watermark, oversaturated neon, distortion');
   const [selectedStyles, setSelectedStyles] = useState<string[]>(['Commercial Macro', 'Golden Hour']);
-  const [aspectRatio, setAspectRatio] = useState('16:9');
+  const [aspectRatio, setAspectRatio] = useState(activeProject.aspectRatio || '16:9');
   const [seed, setSeed] = useState('4829104');
   const [enhancing, setEnhancing] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [inpaintOpen, setInpaintOpen] = useState(false);
-  const [inpaintPrompt, setInpaintPrompt] = useState('Add subtle morning mist rising off the damp pavement');
+  const [inpaintPrompt, setInpaintPrompt] = useState('Add subtle morning mist rising off the surface');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setSelectedShotId(shots[0]?.id || '');
+    setPrompt(shots[0]?.prompt || '');
+    setAspectRatio(activeProject.aspectRatio || '16:9');
+    setShotName('');
+  }, [activeProject.id]);
 
   const selectedShot = shots.find((s) => s.id === selectedShotId) || shots[0];
   const currentModel = IMAGE_MODELS.find((m) => m.id === modelId) || IMAGE_MODELS[0];
@@ -92,24 +101,32 @@ export const AIImageStudioScreen: React.FC = () => {
 
   const handleGenerate = async () => {
     setGenerating(true);
-    const pool = [MEDIA.sneakerHero, MEDIA.sneakerSide, MEDIA.soleMacro, MEDIA.sneakerOverhead];
+    const pool = [
+      activeProject.thumbnailUrl || MEDIA.sneakerHero,
+      MEDIA.espressoSpot,
+      MEDIA.skincareReel,
+      MEDIA.sneakerOverhead,
+    ];
     const previewUrl = pool[shots.length % pool.length];
     const nextNum = String(shots.length + 1).padStart(2, '0');
     const styleSuffix = selectedStyles.length ? ` · ${selectedStyles[0]}` : '';
+    const finalTitle = shotName.trim() || `Shot ${nextNum}${styleSuffix}`;
     const { asset } = await startGenerationJob({
-      title: `Shot ${nextNum}${styleSuffix}`,
+      projectId: activeProject.id,
+      title: finalTitle,
       model: currentModel.id,
       specs: `${aspectRatio} · ${currentRatio.res} · Seed ${seed}`,
       workerTier: currentModel.tier,
       multiplier: currentModel.mult,
       estimatedActiveSec: currentModel.activeSec,
       kind: 'shot',
-      prompt,
+      prompt: prompt.trim() || `${finalTitle} for ${activeProject.name}`,
       previewUrl,
       seed,
     });
     if (asset) {
       setSelectedShotId(asset.id);
+      setShotName('');
     }
     setGenerating(false);
   };
@@ -121,7 +138,7 @@ export const AIImageStudioScreen: React.FC = () => {
     addAssetToProject({
       projectId: activeProject.id,
       kind: 'shot',
-      title: file.name.replace(/\.[^.]+$/, ''),
+      title: shotName.trim() || file.name.replace(/\.[^.]+$/, ''),
       model: 'Uploaded Plate',
       prompt: 'Creator uploaded reference shot',
       url: objectUrl,
@@ -129,14 +146,16 @@ export const AIImageStudioScreen: React.FC = () => {
       badge: 'Uploaded',
     }).then((asset) => {
       setSelectedShotId(asset.id);
+      setShotName('');
       setMode('create');
-      showToast(`Uploaded "${asset.title}" to project shots`);
+      showToast(`Uploaded "${asset.title}" to ${activeProject.name}`);
     });
   };
 
   const handleUpscale = async () => {
     if (!selectedShot) return;
     await startGenerationJob({
+      projectId: activeProject.id,
       title: `${selectedShot.title} (4× Master Upscale)`,
       model: 'HiDream-I1-Full',
       specs: '4096×2304 · 4× Detail Refiner',
@@ -233,6 +252,13 @@ export const AIImageStudioScreen: React.FC = () => {
                 </p>
               </div>
               <input
+                type="text"
+                value={shotName}
+                onChange={(e) => setShotName(e.target.value)}
+                placeholder="Optional shot name (defaults to file name)"
+                className="w-full h-9 px-3 rounded-md bg-surface-container-lowest border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary"
+              />
+              <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
@@ -249,6 +275,20 @@ export const AIImageStudioScreen: React.FC = () => {
             </div>
           ) : (
             <>
+              {/* Shot Name Input */}
+              <div className="space-y-1.5">
+                <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+                  Shot Name <span className="font-normal normal-case">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={shotName}
+                  onChange={(e) => setShotName(e.target.value)}
+                  placeholder={`e.g. Shot ${String(shots.length + 1).padStart(2, '0')} · Hero Angle`}
+                  className="w-full h-9 px-3 rounded-md bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:bg-surface-container-lowest"
+                />
+              </div>
+
               {/* Model Selector */}
               <div className="space-y-1.5">
                 <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
@@ -298,6 +338,7 @@ export const AIImageStudioScreen: React.FC = () => {
                   rows={4}
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
+                  placeholder={`Describe the shot you want to generate for ${activeProject.name}...`}
                   className="w-full p-3 rounded-lg bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:bg-surface-container-lowest resize-none"
                 />
               </div>
@@ -417,31 +458,58 @@ export const AIImageStudioScreen: React.FC = () => {
           <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card overflow-hidden">
             {/* Stage Top Header */}
             <div className="px-4 py-3 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-title-md font-semibold text-on-surface truncate">
-                  {selectedShot?.title || 'Hero Shot Stage'}
-                </div>
-                <div className="font-mono text-mono-sm text-outline truncate">
-                  {selectedShot?.model} · {selectedShot?.specs}
-                </div>
+              <div className="min-w-0 flex-1">
+                {selectedShot ? (
+                  <>
+                    <InlineRename
+                      value={selectedShot.title}
+                      onSave={(next) => renameAsset(selectedShot.id, next)}
+                      textClassName="text-title-md font-semibold text-on-surface truncate"
+                    />
+                    <div className="font-mono text-mono-sm text-outline truncate">
+                      {selectedShot.model} · {selectedShot.specs}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-title-md font-semibold text-on-surface truncate">
+                      New Shot Stage · {activeProject.name}
+                    </div>
+                    <div className="font-mono text-mono-sm text-outline truncate">
+                      {activeProject.aspectRatio} · Ready for your first shot
+                    </div>
+                  </>
+                )}
               </div>
-              <span className="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant/70 text-label-sm font-medium text-on-surface-variant">
-                Project: {activeProject.name}
-              </span>
+              <DestinationPicker />
             </div>
 
             {/* Canvas Stage */}
             <div className="relative bg-inverse-surface/95 aspect-[16/10] flex items-center justify-center overflow-hidden">
-              {selectedShot && (
-                <MediaImage
-                  src={selectedShot.url}
-                  alt={selectedShot.title}
-                  className="w-full h-full object-cover"
-                />
+              {selectedShot ? (
+                <>
+                  <MediaImage
+                    src={selectedShot.url}
+                    alt={selectedShot.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-inverse-surface/80 text-inverse-on-surface font-mono text-mono-sm backdrop-blur-xs">
+                    {selectedShot.specs}
+                  </div>
+                </>
+              ) : (
+                <div className="p-8 text-center space-y-3 max-w-md">
+                  <div className="w-14 h-14 rounded-xl bg-primary-soft/20 text-primary-soft mx-auto flex items-center justify-center">
+                    <span className="material-symbols-outlined text-[30px]">photo_camera</span>
+                  </div>
+                  <h3 className="font-display text-title-lg font-bold text-inverse-on-surface">
+                    Ready for your first shot in {activeProject.name}
+                  </h3>
+                  <p className="text-body-md text-inverse-on-surface/75">
+                    Give your shot an optional name, write a prompt on the left, and click Generate Shot.
+                  </p>
+                </div>
               )}
-              <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-inverse-surface/80 text-inverse-on-surface font-mono text-mono-sm backdrop-blur-xs">
-                {selectedShot?.specs}
-              </div>
             </div>
 
             {/* Optional Inpaint Drawer */}
@@ -513,52 +581,60 @@ export const AIImageStudioScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* 4-Variation Filmstrip */}
+          {/* Project Shots Filmstrip */}
           <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-subtle p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-title-lg font-bold text-on-surface">
-                Project Shots &amp; Variations ({shots.length})
+                {activeProject.name} Shots ({shots.length})
               </h2>
               <span className="text-body-md text-on-surface-variant">
-                Click any frame to inspect or animate
+                Click to inspect · Click pencil to rename
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {shots.slice(0, 8).map((shot) => {
-                const active = shot.id === selectedShot?.id;
-                return (
-                  <button
-                    key={shot.id}
-                    type="button"
-                    onClick={() => setSelectedShotId(shot.id)}
-                    className={`group text-left rounded-lg overflow-hidden border transition-all cursor-pointer ${
-                      active
-                        ? 'border-primary ring-2 ring-primary/25'
-                        : 'border-outline-variant/80 hover:border-primary'
-                    }`}
-                  >
-                    <div className="relative aspect-[16/10] bg-surface-container overflow-hidden">
-                      <MediaImage
-                        src={shot.url}
-                        alt={shot.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      {active && (
-                        <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-sm bg-primary text-on-primary text-[10px] font-semibold">
-                          Active
-                        </span>
-                      )}
-                    </div>
-                    <div className="p-2 bg-surface-container-lowest">
-                      <div className="text-[12px] font-semibold text-on-surface truncate">
-                        {shot.title}
+            {shots.length === 0 ? (
+              <div className="p-6 rounded-lg border border-dashed border-outline-variant bg-surface-container-low/50 text-center text-body-md text-on-surface-variant">
+                No shots in <strong>{activeProject.name}</strong> yet. Generate your first shot or upload a reference plate on the left.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {shots.slice(0, 8).map((shot) => {
+                  const active = shot.id === selectedShot?.id;
+                  return (
+                    <div
+                      key={shot.id}
+                      onClick={() => setSelectedShotId(shot.id)}
+                      className={`group text-left rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                        active
+                          ? 'border-primary ring-2 ring-primary/25'
+                          : 'border-outline-variant/80 hover:border-primary'
+                      }`}
+                    >
+                      <div className="relative aspect-[16/10] bg-surface-container overflow-hidden">
+                        <MediaImage
+                          src={shot.url}
+                          alt={shot.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        {active && (
+                          <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-sm bg-primary text-on-primary text-[10px] font-semibold">
+                            Active
+                          </span>
+                        )}
                       </div>
-                      <div className="font-mono text-[10px] text-outline truncate">{shot.model}</div>
+                      <div className="p-2 bg-surface-container-lowest">
+                        <InlineRename
+                          value={shot.title}
+                          onSave={(next) => renameAsset(shot.id, next)}
+                          textClassName="text-[12px] font-semibold text-on-surface truncate"
+                          compact
+                        />
+                        <div className="font-mono text-[10px] text-outline truncate">{shot.model}</div>
+                      </div>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       </div>

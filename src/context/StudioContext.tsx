@@ -52,6 +52,8 @@ import {
   SEED_TIMELINE_CLIPS,
 } from '../data/seedData';
 
+export const QUICK_LIBRARY_ID = 'quick_library';
+
 interface StudioContextValue {
   screen: ScreenId;
   setScreen: (s: ScreenId) => void;
@@ -63,8 +65,17 @@ interface StudioContextValue {
   activeProjectId: string;
   activeProject: ProjectItem;
   setActiveProjectId: (id: string) => void;
+  studioDestinationId: string;
+  setStudioDestinationId: (id: string) => void;
+  studioDestinationLabel: string;
+  studioDestinationShortLabel: string;
+  pendingLaunchScreen: ScreenId | null;
+  pendingLaunchTab: 'pick' | 'create';
+  openProjectPickerFor: (targetScreen: ScreenId, initialTab?: 'pick' | 'create') => void;
+  closeProjectPicker: () => void;
   assets: ProjectAsset[];
   activeProjectAssets: ProjectAsset[];
+  timelineBinAssets: ProjectAsset[];
   jobs: StudioJob[];
   activeJobsCount: number;
   ledger: LedgerEntry[];
@@ -92,7 +103,9 @@ interface StudioContextValue {
     category: ProjectItem['category'];
   }) => Promise<ProjectItem>;
   addAssetToProject: (asset: Omit<ProjectAsset, 'id' | 'ownerId' | 'createdAt'>) => Promise<ProjectAsset>;
+  renameAsset: (assetId: string, newTitle: string) => Promise<void>;
   startGenerationJob: (input: {
+    projectId?: string;
     title: string;
     model: string;
     specs: string;
@@ -131,8 +144,25 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const [userProfile, setUserProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [projects, setProjects] = useState<ProjectItem[]>(SEED_PROJECTS);
-  const [activeProjectId, setActiveProjectId] = useState<string>(SEED_PROJECTS[0].id);
+  const [activeProjectId, setActiveProjectIdState] = useState<string>(SEED_PROJECTS[0].id);
+  const [studioDestinationId, setStudioDestinationId] = useState<string>(SEED_PROJECTS[0].id);
+  const [pendingLaunchScreen, setPendingLaunchScreen] = useState<ScreenId | null>(null);
+  const [pendingLaunchTab, setPendingLaunchTab] = useState<'pick' | 'create'>('pick');
   const [assets, setAssets] = useState<ProjectAsset[]>(SEED_ASSETS);
+
+  const setActiveProjectId = (id: string) => {
+    setActiveProjectIdState(id);
+    setStudioDestinationId(id);
+  };
+
+  const openProjectPickerFor = (targetScreen: ScreenId, initialTab: 'pick' | 'create' = 'pick') => {
+    setPendingLaunchTab(initialTab);
+    setPendingLaunchScreen(targetScreen);
+  };
+
+  const closeProjectPicker = () => {
+    setPendingLaunchScreen(null);
+  };
   const [jobs, setJobs] = useState<StudioJob[]>(SEED_JOBS);
   const [ledger, setLedger] = useState<LedgerEntry[]>(SEED_LEDGER);
   const [timelineClips, setTimelineClips] = useState<TimelineClip[]>(SEED_TIMELINE_CLIPS);
@@ -329,10 +359,24 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [projects, activeProjectId]
   );
 
-  const activeProjectAssets = useMemo(() => {
-    const matched = assets.filter((a) => a.projectId === activeProject.id);
-    return matched.length > 0 ? matched : assets;
-  }, [assets, activeProject.id]);
+  const studioDestinationLabel = useMemo(() => {
+    if (studioDestinationId === QUICK_LIBRARY_ID) return 'Quick Library (No Project)';
+    return projects.find((p) => p.id === studioDestinationId)?.name || 'Quick Library (No Project)';
+  }, [projects, studioDestinationId]);
+
+  const studioDestinationShortLabel = useMemo(() => {
+    if (studioDestinationId === QUICK_LIBRARY_ID) return 'Quick Library';
+    return projects.find((p) => p.id === studioDestinationId)?.name || 'Quick Library';
+  }, [projects, studioDestinationId]);
+
+  const activeProjectAssets = useMemo(
+    () => assets.filter((a) => a.projectId === activeProject.id),
+    [assets, activeProject.id]
+  );
+
+  const timelineBinAssets = useMemo(() => {
+    return activeProjectAssets;
+  }, [activeProjectAssets]);
 
   const activeJobsCount = useMemo(
     () => jobs.filter((j) => j.status === 'generating' || j.status === 'queued').length,
@@ -506,16 +550,42 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return newAsset;
   };
 
+  const renameAsset = async (assetId: string, newTitle: string) => {
+    const clean = newTitle.trim().slice(0, 140);
+    if (!clean) return;
+    const target = assets.find((a) => a.id === assetId);
+    if (!target || target.title === clean) return;
+
+    setAssets((prev) => prev.map((a) => (a.id === assetId ? { ...a, title: clean } : a)));
+    setTimelineClips((prev) =>
+      prev.map((c) => (c.assetId === assetId ? { ...c, title: clean } : c))
+    );
+
+    if (firebaseUser) {
+      await updateDoc(doc(db, 'projects', target.projectId, 'assets', assetId), {
+        title: clean,
+      }).catch(() => {});
+    }
+
+    showToast(`Renamed to "${clean}"`);
+  };
+
   const startGenerationJob: StudioContextValue['startGenerationJob'] = async (input) => {
     const now = new Date().toISOString();
     const jobId = `job_${Math.floor(8850 + Math.random() * 900)}`;
     const ownerId = firebaseUser?.uid || userProfile.uid;
     const chargedSeconds = Math.max(0, Math.round(input.estimatedActiveSec * input.multiplier));
+    const targetProjectId =
+      input.projectId || (input.kind === 'export' ? activeProject.id : studioDestinationId);
+    const targetLabel =
+      targetProjectId === QUICK_LIBRARY_ID
+        ? 'Quick Library'
+        : projects.find((p) => p.id === targetProjectId)?.name || activeProject.name;
 
     const newJob: StudioJob = {
       id: jobId,
       ownerId,
-      projectId: activeProject.id,
+      projectId: targetProjectId,
       title: input.title,
       model: input.model,
       specs: input.specs,
@@ -593,7 +663,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let createdAsset: ProjectAsset | undefined;
     if (input.kind !== 'export') {
       createdAsset = await addAssetToProject({
-        projectId: activeProject.id,
+        projectId: targetProjectId,
         kind: input.kind as AssetKind,
         subKind: input.subKind,
         title: input.title,
@@ -608,7 +678,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       });
     }
 
-    showToast(`Queued ${input.title} on ${input.workerTier} (${chargedSeconds}s est.)`);
+    showToast(`Queued ${input.title} → ${targetLabel} (${chargedSeconds}s est.)`);
     return { job: newJob, asset: createdAsset };
   };
 
@@ -802,8 +872,17 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     activeProjectId,
     activeProject,
     setActiveProjectId,
+    studioDestinationId,
+    setStudioDestinationId,
+    studioDestinationLabel,
+    studioDestinationShortLabel,
+    pendingLaunchScreen,
+    pendingLaunchTab,
+    openProjectPickerFor,
+    closeProjectPicker,
     assets,
     activeProjectAssets,
+    timelineBinAssets,
     jobs,
     activeJobsCount,
     ledger,
@@ -823,6 +902,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     updateProfile,
     createProject,
     addAssetToProject,
+    renameAsset,
     startGenerationJob,
     retryJob,
     cancelJob,

@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
 import { MediaImage } from '../components/MediaImage';
+import { InlineRename } from '../components/InlineRename';
 import { useStudio } from '../context/StudioContext';
-import { AssetKind, ProjectItem } from '../types';
+import { formatComputeClock } from '../data/seedData';
+import { AssetKind, ProjectItem, ScreenId } from '../types';
 
 const CATEGORIES: Array<'All Projects' | ProjectItem['category']> = [
   'All Projects',
@@ -12,17 +14,69 @@ const CATEGORIES: Array<'All Projects' | ProjectItem['category']> = [
   'Product Shots',
 ];
 
+const LAUNCHPAD_TOOLS: Array<{
+  id: ScreenId;
+  icon: string;
+  tag: string;
+  title: string;
+  desc: string;
+  accentBg: string;
+  accentText: string;
+}> = [
+  {
+    id: 'image',
+    icon: 'photo_camera',
+    tag: 'FLUX.2 · HiDream',
+    title: 'Generate Shot',
+    desc: 'Create 4 photoreal stills, lock seeds, or upscale 4×',
+    accentBg: 'bg-primary-soft',
+    accentText: 'text-primary',
+  },
+  {
+    id: 'video',
+    icon: 'movie',
+    tag: 'Wan2.2 · LTX-2.5',
+    title: 'Animate Scene',
+    desc: 'Bring shots or prompts to life in 60fps HDR10 motion',
+    accentBg: 'bg-secondary-container',
+    accentText: 'text-secondary',
+  },
+  {
+    id: 'audio',
+    icon: 'graphic_eq',
+    tag: 'TTS · Foley · Music',
+    title: 'Voice, SFX & Music',
+    desc: 'Synthesize narration, bespoke foley, or 118 BPM beds',
+    accentBg: 'bg-tertiary-container',
+    accentText: 'text-tertiary',
+  },
+  {
+    id: 'timeline',
+    icon: 'view_timeline',
+    tag: 'Free Master Export',
+    title: 'Multi-Track Cut',
+    desc: 'Sequence clips, LUTs, AI captions & 48kHz audio stems',
+    accentBg: 'bg-surface-container-high',
+    accentText: 'text-on-surface',
+  },
+];
+
 export const HomeDashboardScreen: React.FC = () => {
   const {
+    userProfile,
     projects,
-    activeProject,
     setActiveProjectId,
-    activeProjectAssets,
+    openProjectPickerFor,
+    assets,
+    jobs,
+    activeJobsCount,
     globalSearch,
     setScreen,
     createProject,
+    renameAsset,
     addClipToTimeline,
     setAnchorShotId,
+    retryJob,
   } = useStudio();
 
   const [assetTab, setAssetTab] = useState<'all' | AssetKind>('all');
@@ -35,36 +89,55 @@ export const HomeDashboardScreen: React.FC = () => {
   const [newFps, setNewFps] = useState('30fps');
   const [newCategory, setNewCategory] = useState<ProjectItem['category']>('Commercials');
 
-  const filteredAssets = useMemo(() => {
-    const base =
-      assetTab === 'all'
-        ? activeProjectAssets
-        : activeProjectAssets.filter((a) => a.kind === assetTab);
-    if (!globalSearch.trim()) return base.slice(0, 6);
-    const q = globalSearch.toLowerCase();
-    return base.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.model.toLowerCase().includes(q) ||
-        a.specs.toLowerCase().includes(q)
-    );
-  }, [activeProjectAssets, assetTab, globalSearch]);
+  const firstName = userProfile.displayName.split(' ')[0] || 'Creator';
+
+  const projectNameById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const p of projects) map[p.id] = p.name;
+    return map;
+  }, [projects]);
+
+  const shotsTotal = useMemo(() => assets.filter((a) => a.kind === 'shot').length, [assets]);
+  const scenesTotal = useMemo(() => assets.filter((a) => a.kind === 'scene').length, [assets]);
+  const takesTotal = useMemo(() => assets.filter((a) => a.kind === 'take').length, [assets]);
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const recentCreations = useMemo(() => {
+    const base = assetTab === 'all' ? assets : assets.filter((a) => a.kind === assetTab);
+    const q = globalSearch.trim().toLowerCase();
+    const filtered = !q
+      ? base
+      : base.filter(
+          (a) =>
+            a.title.toLowerCase().includes(q) ||
+            a.model.toLowerCase().includes(q) ||
+            a.specs.toLowerCase().includes(q)
+        );
+    return filtered.slice(0, 8);
+  }, [assets, assetTab, globalSearch]);
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
       const catOk = categoryFilter === 'All Projects' || p.category === categoryFilter;
+      const q = globalSearch.trim().toLowerCase();
       const qOk =
-        !globalSearch.trim() ||
-        p.name.toLowerCase().includes(globalSearch.toLowerCase()) ||
-        p.category.toLowerCase().includes(globalSearch.toLowerCase());
+        !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
       return catOk && qOk;
     });
   }, [projects, categoryFilter, globalSearch]);
 
+  const handleOpenProject = (projectId: string) => {
+    setActiveProjectId(projectId);
+    setScreen('project');
+  };
+
   const handleCreateProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    await createProject({
+    const created = await createProject({
       name: newName,
       aspectRatio: newRatio,
       fps: newFps,
@@ -72,6 +145,8 @@ export const HomeDashboardScreen: React.FC = () => {
     });
     setNewName('');
     setCreateModalOpen(false);
+    setActiveProjectId(created.id);
+    setScreen('project');
   };
 
   return (
@@ -80,11 +155,11 @@ export const HomeDashboardScreen: React.FC = () => {
         <>
           <button
             type="button"
-            onClick={() => setScreen('timeline')}
+            onClick={() => openProjectPickerFor('timeline', 'pick')}
             className="h-9 px-3.5 rounded-md border border-outline-variant bg-surface-container-lowest text-label-lg font-medium text-on-surface hover:bg-surface-container transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px] text-primary">view_timeline</span>
-            <span className="hidden sm:inline">Open Timeline</span>
+            <span className="hidden sm:inline">Timeline</span>
           </button>
           <button
             type="button"
@@ -98,202 +173,374 @@ export const HomeDashboardScreen: React.FC = () => {
       }
     >
       <div className="max-w-7xl mx-auto p-6 space-y-8">
-        {/* Active Project Focus Banner */}
-        <section className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card overflow-hidden">
-          <div className="p-5 sm:p-6 border-b border-outline-variant/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest to-primary-soft/25">
-            <div className="flex items-start sm:items-center gap-4">
-              <div className="w-20 h-14 rounded-lg overflow-hidden border border-outline-variant shrink-0 bg-surface-container">
-                <MediaImage
-                  src={activeProject.thumbnailUrl}
-                  alt={activeProject.name}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-sm bg-primary-soft text-on-primary-soft text-label-sm font-semibold uppercase tracking-wider">
-                    Active Project
-                  </span>
-                  <span className="font-mono text-mono-sm text-outline">
-                    {activeProject.aspectRatio} · {activeProject.fps} · {activeProject.duration}
-                  </span>
-                </div>
-                <h1 className="font-display text-headline-lg font-bold text-on-surface">
-                  {activeProject.name}
-                </h1>
-                <div className="text-body-md text-on-surface-variant flex flex-wrap items-center gap-3">
-                  <span>{activeProject.shotsCount} Shots</span>
-                  <span>·</span>
-                  <span>{activeProject.scenesCount} Scenes</span>
-                  <span>·</span>
-                  <span>{activeProject.takesCount} Audio Takes</span>
-                  <span>·</span>
-                  <span>{activeProject.updatedLabel}</span>
-                </div>
-              </div>
+        {/* 1. Creator Space Header + Creation Launchpad */}
+        <section className="space-y-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+            <div>
+              <h1 className="font-display text-headline-lg font-bold text-on-surface">
+                Welcome back, {firstName}
+              </h1>
+              <p className="text-body-md text-on-surface-variant mt-0.5">
+                Start creating right away, check live GPU renders, or open any production workspace.
+              </p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5 text-mono-sm font-mono text-on-surface-variant">
               <button
                 type="button"
-                onClick={() => setScreen('image')}
-                className="h-9 px-3 rounded-md bg-surface-container-low border border-outline-variant text-label-lg font-medium text-on-surface hover:border-primary hover:bg-primary-soft/30 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={() => scrollToSection('all-projects')}
+                className="px-2.5 py-1 rounded-md bg-surface-container-lowest border border-outline-variant/80 hover:border-primary hover:text-on-surface transition-colors cursor-pointer"
+                title="Jump to All Projects"
               >
-                <span className="material-symbols-outlined text-[17px] text-primary">
-                  photo_camera
-                </span>
-                <span>Create Shot</span>
+                {projects.length} Projects
               </button>
               <button
                 type="button"
-                onClick={() => setScreen('video')}
-                className="h-9 px-3 rounded-md bg-surface-container-low border border-outline-variant text-label-lg font-medium text-on-surface hover:border-primary hover:bg-primary-soft/30 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={() => scrollToSection('recent-creations')}
+                className="px-2.5 py-1 rounded-md bg-surface-container-lowest border border-outline-variant/80 hover:border-primary hover:text-on-surface transition-colors cursor-pointer"
+                title="Jump to Recent Creations"
               >
-                <span className="material-symbols-outlined text-[17px] text-primary">movie</span>
-                <span>Animate Scene</span>
+                {shotsTotal} Shots · {scenesTotal} Scenes · {takesTotal} Takes
               </button>
               <button
                 type="button"
-                onClick={() => setScreen('audio')}
-                className="h-9 px-3 rounded-md bg-surface-container-low border border-outline-variant text-label-lg font-medium text-on-surface hover:border-primary hover:bg-primary-soft/30 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                onClick={() => setScreen('usage')}
+                className="px-2.5 py-1 rounded-md bg-primary-soft/50 border border-primary/40 text-on-primary-soft hover:bg-primary-soft transition-colors cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[17px] text-primary">graphic_eq</span>
-                <span>Score Audio</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setScreen('timeline')}
-                className="h-9 px-3.5 rounded-md bg-primary text-on-primary text-label-lg font-semibold hover:bg-primary-container inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[17px]">play_arrow</span>
-                <span>Open Cut</span>
+                {formatComputeClock(userProfile.computeSeconds)} compute left
               </button>
             </div>
           </div>
 
-          {/* Sub-Project Media Filter Tabs + 6-Card Grid */}
-          <div className="p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant/70">
-                {(
-                  [
-                    { id: 'all', label: 'All Assets' },
-                    { id: 'shot', label: 'Shots' },
-                    { id: 'scene', label: 'Scenes' },
-                    { id: 'take', label: 'Takes' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setAssetTab(tab.id)}
-                    className={`px-3 py-1.5 rounded-md text-label-lg font-medium transition-colors cursor-pointer ${
-                      assetTab === tab.id
-                        ? 'bg-surface-container-lowest text-on-surface font-semibold shadow-subtle'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
+          {/* 4-Column Creation Launchpad */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {LAUNCHPAD_TOOLS.map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => openProjectPickerFor(tool.id, 'pick')}
+                className="group text-left p-5 rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-subtle hover:border-primary hover:shadow-card transition-all flex flex-col justify-between gap-4 cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div
+                    className={`w-11 h-11 rounded-lg ${tool.accentBg} ${tool.accentText} flex items-center justify-center shrink-0`}
                   >
-                    {tab.label}
-                  </button>
-                ))}
+                    <span className="material-symbols-outlined text-[24px]">{tool.icon}</span>
+                  </div>
+                  <span className="font-mono text-[11px] text-outline">{tool.tag}</span>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-title-lg font-bold text-on-surface group-hover:text-primary transition-colors">
+                      {tool.title}
+                    </h2>
+                    <span className="material-symbols-outlined text-[18px] text-outline group-hover:text-primary group-hover:translate-x-0.5 transition-all">
+                      arrow_forward
+                    </span>
+                  </div>
+                  <p className="text-body-md text-on-surface-variant mt-1 leading-relaxed">
+                    {tool.desc}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Studio Pulse Split: Jump Back In (7 cols) + Live Queue & Renders (5 cols) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Continue Working */}
+          <div className="lg:col-span-7 rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-headline-md font-bold text-on-surface">
+                  Jump Back In
+                </h2>
+                <p className="text-body-md text-on-surface-variant">
+                  Recently edited productions ready to open or continue cutting
+                </p>
               </div>
-              <span className="text-body-md text-on-surface-variant">
-                Showing {filteredAssets.length} items in {activeProject.name}
-              </span>
+              <button
+                type="button"
+                onClick={() => setCreateModalOpen(true)}
+                className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
+              >
+                + New Project
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredAssets.map((asset) => (
+            <div className="space-y-3">
+              {projects.slice(0, 3).map((proj) => (
                 <div
-                  key={asset.id}
-                  className="group rounded-lg bg-surface-container-low/70 border border-outline-variant/75 hover:border-primary transition-all overflow-hidden flex flex-col"
+                  key={proj.id}
+                  onClick={() => handleOpenProject(proj.id)}
+                  className="group p-3 rounded-lg bg-surface-container-low/65 border border-outline-variant/75 hover:border-primary hover:bg-surface-container-low transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
                 >
-                  {asset.kind === 'take' ? (
-                    <div className="h-32 px-4 flex flex-col justify-center bg-gradient-to-br from-surface-container to-secondary-container/40 relative">
-                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm bg-secondary text-on-secondary text-[11px] font-semibold uppercase">
-                        {asset.subKind || 'Audio'} Take
-                      </span>
-                      <div className="flex items-end gap-1 h-12 mt-4">
-                        {[35, 65, 90, 50, 75, 45, 95, 60, 40, 82, 55, 72, 48, 88, 64, 38, 70, 52].map(
-                          (h, idx) => (
-                            <div
-                              key={idx}
-                              className="flex-1 rounded-full bg-primary/70 group-hover:bg-primary transition-colors"
-                              style={{ height: `${h}%` }}
-                            />
-                          )
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="relative h-32 bg-surface-container overflow-hidden">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-20 h-13 rounded-md overflow-hidden border border-outline-variant shrink-0 bg-surface-container">
                       <MediaImage
-                        src={asset.url}
-                        alt={asset.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        src={proj.thumbnailUrl}
+                        alt={proj.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface text-[11px] font-medium uppercase">
-                        {asset.kind === 'shot' ? 'Image · Shot' : 'Video · Scene'}
-                      </span>
-                      {asset.duration && (
-                        <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[11px]">
-                          {asset.duration}
-                        </span>
-                      )}
                     </div>
-                  )}
+                    <div className="min-w-0">
+                      <div className="text-title-md font-bold text-on-surface group-hover:text-primary transition-colors truncate">
+                        {proj.name}
+                      </div>
+                      <div className="font-mono text-mono-sm text-outline mt-0.5">
+                        {proj.aspectRatio} · {proj.fps} · {proj.duration}
+                      </div>
+                      <div className="text-[12px] text-on-surface-variant mt-0.5">
+                        {proj.shotsCount} shots · {proj.scenesCount} scenes · {proj.takesCount} takes ·{' '}
+                        <span className="text-outline">{proj.updatedLabel}</span>
+                      </div>
+                    </div>
+                  </div>
 
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5 bg-surface-container-lowest">
-                    <div>
-                      <div className="text-title-md font-semibold text-on-surface truncate">
-                        {asset.title}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenProject(proj.id);
+                      }}
+                      className="h-8 px-3 rounded-md border border-outline-variant bg-surface-container-lowest hover:border-primary text-label-sm font-semibold text-on-surface cursor-pointer"
+                    >
+                      Open Space
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveProjectId(proj.id);
+                        setScreen('timeline');
+                      }}
+                      className="h-8 px-3 rounded-md bg-primary text-on-primary hover:bg-primary-container text-label-sm font-semibold cursor-pointer"
+                    >
+                      Timeline
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: Live Render & Generation Activity */}
+          <div className="lg:col-span-5 rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-headline-md font-bold text-on-surface">
+                  Live Activity
+                </h2>
+                {activeJobsCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container text-[11px] font-semibold">
+                    {activeJobsCount} active
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setScreen('jobs')}
+                className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
+              >
+                All jobs →
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {jobs.slice(0, 4).map((job) => (
+                <div
+                  key={job.id}
+                  className="p-3 rounded-lg bg-surface-container-low/65 border border-outline-variant/70 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-label-lg font-semibold text-on-surface truncate">
+                        {job.title}
                       </div>
-                      <div className="text-mono-sm font-mono text-outline mt-0.5 truncate">
-                        {asset.model} · {asset.specs}
+                      <div className="font-mono text-[11px] text-outline">
+                        {job.model} · {job.workerTier} ×{job.multiplier} · {job.timeAgoLabel}
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/50">
+                    {job.status === 'failed' ? (
+                      <button
+                        type="button"
+                        onClick={() => retryJob(job.id)}
+                        className="h-7 px-2.5 rounded-md bg-error-container text-on-error-container text-[11px] font-semibold shrink-0 cursor-pointer"
+                      >
+                        Retry
+                      </button>
+                    ) : job.status === 'completed' ? (
                       <button
                         type="button"
                         onClick={() => {
-                          if (asset.kind === 'shot') {
-                            setAnchorShotId(asset.id);
-                            setScreen('image');
-                          } else if (asset.kind === 'scene') {
-                            setScreen('video');
-                          } else {
-                            setScreen('audio');
-                          }
+                          setActiveProjectId(job.projectId);
+                          setScreen(
+                            job.kind === 'shot'
+                              ? 'image'
+                              : job.kind === 'scene'
+                              ? 'video'
+                              : job.kind === 'take'
+                              ? 'audio'
+                              : 'export'
+                          );
                         }}
-                        className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
+                        className="h-7 px-2.5 rounded-md bg-primary-soft text-on-primary-soft text-[11px] font-semibold shrink-0 cursor-pointer"
                       >
-                        Open in Studio
+                        Open
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => addClipToTimeline(asset)}
-                        className="text-label-sm font-medium text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[15px]">add_to_queue</span>
-                        <span>Timeline</span>
-                      </button>
-                    </div>
+                    ) : (
+                      <span className="font-mono text-[11px] font-semibold text-tertiary tabular-nums shrink-0">
+                        {job.progress}%
+                      </span>
+                    )}
                   </div>
+
+                  {(job.status === 'generating' || job.status === 'queued') && (
+                    <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-500"
+                        style={{ width: `${Math.max(8, job.progress)}%` }}
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Recent Projects 4-Column Grid */}
-        <section className="space-y-4">
+        {/* 3. Recent Creations Across All Projects */}
+        <section id="recent-creations" className="space-y-4 scroll-mt-20">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-headline-md font-bold text-on-surface">
-                Recent Projects
+                Recent Creations
               </h2>
               <p className="text-body-md text-on-surface-variant">
-                Select any production to load its shots, scenes, audio takes, and timeline cut.
+                Your latest Shots, Scenes, and Audio Takes across the entire studio
+              </p>
+            </div>
+            <div className="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant/70 self-start sm:self-auto">
+              {(
+                [
+                  { id: 'all', label: 'All' },
+                  { id: 'shot', label: 'Shots' },
+                  { id: 'scene', label: 'Scenes' },
+                  { id: 'take', label: 'Takes' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setAssetTab(tab.id)}
+                  className={`px-3 py-1 rounded-md text-label-lg font-medium transition-colors cursor-pointer ${
+                    assetTab === tab.id
+                      ? 'bg-surface-container-lowest text-on-surface font-semibold shadow-subtle'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {recentCreations.map((asset) => (
+              <div
+                key={asset.id}
+                className="group rounded-xl bg-surface-container-lowest border border-outline-variant/80 hover:border-primary transition-all shadow-subtle overflow-hidden flex flex-col"
+              >
+                {asset.kind === 'take' ? (
+                  <div className="h-28 px-4 flex flex-col justify-center bg-gradient-to-br from-surface-container to-secondary-container/40 relative">
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-secondary text-on-secondary text-[10px] font-semibold uppercase">
+                      {asset.subKind || 'Audio'} Take
+                    </span>
+                    <div className="flex items-end gap-1 h-10 mt-4">
+                      {[35, 65, 90, 50, 75, 45, 95, 60, 40, 82, 55, 72, 48, 88, 64, 38].map(
+                        (h, idx) => (
+                          <div
+                            key={idx}
+                            className="flex-1 rounded-full bg-primary/70 group-hover:bg-primary transition-colors"
+                            style={{ height: `${h}%` }}
+                          />
+                        )
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative h-28 bg-surface-container overflow-hidden">
+                    <MediaImage
+                      src={asset.url}
+                      alt={asset.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface text-[10px] font-medium uppercase">
+                      {asset.kind === 'shot' ? 'Shot' : 'Scene'}
+                    </span>
+                    {asset.duration && (
+                      <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[10px]">
+                        {asset.duration}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <InlineRename
+                      value={asset.title}
+                      onSave={(next) => renameAsset(asset.id, next)}
+                      textClassName="text-label-lg font-semibold text-on-surface truncate"
+                      compact
+                    />
+                    <div className="text-[11px] text-outline truncate mt-0.5">
+                      {projectNameById[asset.projectId] || 'Studio Project'} · {asset.model}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-outline-variant/50">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveProjectId(asset.projectId);
+                        if (asset.kind === 'shot') {
+                          setAnchorShotId(asset.id);
+                          setScreen('image');
+                        } else if (asset.kind === 'scene') {
+                          setScreen('video');
+                        } else {
+                          setScreen('audio');
+                        }
+                      }}
+                      className="text-label-sm font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addClipToTimeline(asset)}
+                      className="text-label-sm font-medium text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[15px]">add_to_queue</span>
+                      <span>Timeline</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. All Projects Grid */}
+        <section id="all-projects" className="space-y-4 scroll-mt-20">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-headline-md font-bold text-on-surface">
+                All Projects
+              </h2>
+              <p className="text-body-md text-on-surface-variant">
+                Click any project to open its dedicated Project Workspace
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -315,66 +562,44 @@ export const HomeDashboardScreen: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {filteredProjects.map((project) => {
-              const isSelected = project.id === activeProject.id;
-              return (
-                <div
-                  key={project.id}
-                  onClick={() => setActiveProjectId(project.id)}
-                  className={`group rounded-xl overflow-hidden bg-surface-container-lowest border transition-all shadow-subtle hover:shadow-card cursor-pointer ${
-                    isSelected
-                      ? 'border-primary ring-2 ring-primary/20'
-                      : 'border-outline-variant/80 hover:border-primary'
-                  }`}
-                >
-                  <div className="relative aspect-[16/10] bg-surface-container overflow-hidden">
-                    <MediaImage
-                      src={project.thumbnailUrl}
-                      alt={project.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[11px]">
-                      {project.aspectRatio} · {project.fps}
-                    </span>
-                    <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[11px]">
-                      {project.duration}
-                    </span>
+            {filteredProjects.map((project) => (
+              <div
+                key={project.id}
+                onClick={() => handleOpenProject(project.id)}
+                className="group rounded-xl overflow-hidden bg-surface-container-lowest border border-outline-variant/80 hover:border-primary transition-all shadow-subtle hover:shadow-card cursor-pointer"
+              >
+                <div className="relative aspect-[16/10] bg-surface-container overflow-hidden">
+                  <MediaImage
+                    src={project.thumbnailUrl}
+                    alt={project.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[11px]">
+                    {project.aspectRatio} · {project.fps}
+                  </span>
+                  <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-sm bg-inverse-surface/80 text-inverse-on-surface font-mono text-[11px]">
+                    {project.duration}
+                  </span>
+                </div>
+                <div className="p-4 space-y-2">
+                  <h3 className="font-display text-title-lg font-bold text-on-surface group-hover:text-primary transition-colors truncate">
+                    {project.name}
+                  </h3>
+                  <div className="text-body-md text-on-surface-variant flex items-center justify-between">
+                    <span>{project.category}</span>
+                    <span className="text-outline text-[12px]">{project.updatedLabel}</span>
                   </div>
-                  <div className="p-4 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-display text-title-lg font-bold text-on-surface truncate">
-                        {project.name}
-                      </h3>
-                      {isSelected && (
-                        <span className="material-symbols-outlined text-[18px] filled text-primary shrink-0">
-                          check_circle
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-body-md text-on-surface-variant flex items-center justify-between">
-                      <span>{project.category}</span>
-                      <span className="text-outline text-[12px]">{project.updatedLabel}</span>
-                    </div>
-                    <div className="pt-2 border-t border-outline-variant/50 flex items-center justify-between text-mono-sm font-mono text-outline">
-                      <span>
-                        {project.shotsCount}S · {project.scenesCount}V · {project.takesCount}A
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveProjectId(project.id);
-                          setScreen('timeline');
-                        }}
-                        className="font-sans text-label-sm font-semibold text-primary hover:underline cursor-pointer"
-                      >
-                        Open Timeline →
-                      </button>
-                    </div>
+                  <div className="pt-2 border-t border-outline-variant/50 flex items-center justify-between text-mono-sm font-mono text-outline">
+                    <span>
+                      {project.shotsCount}S · {project.scenesCount}V · {project.takesCount}A
+                    </span>
+                    <span className="font-sans text-label-sm font-semibold text-primary">
+                      Open Project →
+                    </span>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </section>
       </div>
@@ -471,7 +696,7 @@ export const HomeDashboardScreen: React.FC = () => {
                   type="submit"
                   className="h-9 px-4 rounded-md bg-primary text-on-primary text-label-lg font-semibold hover:bg-primary-container cursor-pointer"
                 >
-                  Create Project
+                  Create &amp; Open
                 </button>
               </div>
             </form>

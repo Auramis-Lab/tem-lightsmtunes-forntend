@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useStudio } from '../context/StudioContext';
 import { MediaImage } from '../components/MediaImage';
+import { InlineRename } from '../components/InlineRename';
 import { AssetKind, TimelineClip } from '../types';
 import { MEDIA } from '../data/seedData';
 
@@ -17,10 +18,12 @@ export const TimelineEditorScreen: React.FC = () => {
   const {
     activeProject,
     activeProjectAssets,
+    timelineBinAssets,
     timelineClips,
     setTimelineClips,
     addClipToTimeline,
     addAssetToProject,
+    renameAsset,
     setScreen,
     showToast,
   } = useStudio();
@@ -58,9 +61,9 @@ export const TimelineEditorScreen: React.FC = () => {
   }, [timelineClips, playhead]);
 
   const filteredBin = useMemo(() => {
-    if (binFilter === 'all') return activeProjectAssets;
-    return activeProjectAssets.filter((a) => a.kind === binFilter);
-  }, [activeProjectAssets, binFilter]);
+    if (binFilter === 'all') return timelineBinAssets;
+    return timelineBinAssets.filter((a) => a.kind === binFilter);
+  }, [timelineBinAssets, binFilter]);
 
   useEffect(() => {
     if (!playing) return;
@@ -265,7 +268,7 @@ export const TimelineEditorScreen: React.FC = () => {
             className="h-8 px-2.5 rounded-md border border-outline-variant bg-surface-container-low hover:bg-surface-container text-label-lg font-medium text-on-surface inline-flex items-center gap-1 cursor-pointer shrink-0"
           >
             <span className="material-symbols-outlined text-[17px]">arrow_back</span>
-            <span>Hub</span>
+            <span>Dashboard</span>
           </button>
           <div className="h-5 w-px bg-outline-variant hidden sm:block" />
           <div className="min-w-0">
@@ -366,36 +369,54 @@ export const TimelineEditorScreen: React.FC = () => {
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-            {filteredBin.map((asset) => (
-              <div
-                key={asset.id}
-                className="p-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/70 hover:border-primary flex items-center gap-2.5 group transition-colors"
-              >
-                {asset.kind === 'take' ? (
-                  <div className="w-12 h-9 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[18px]">graphic_eq</span>
-                  </div>
-                ) : (
-                  <div className="w-12 h-9 rounded-md overflow-hidden border border-outline-variant shrink-0">
-                    <MediaImage src={asset.url} alt={asset.title} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="text-[12px] font-semibold text-on-surface truncate">{asset.title}</div>
-                  <div className="font-mono text-[10px] text-outline truncate">
-                    {asset.kind.toUpperCase()} · {asset.duration || 'Still'}
-                  </div>
-                </div>
+            {filteredBin.length === 0 ? (
+              <div className="p-4 rounded-lg border border-dashed border-outline-variant text-center text-[12px] text-on-surface-variant space-y-2">
+                <div>No media in {activeProject.name} yet.</div>
                 <button
                   type="button"
-                  onClick={() => addClipToTimeline(asset)}
-                  className="w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant hover:bg-primary hover:text-on-primary hover:border-primary flex items-center justify-center text-on-surface transition-colors cursor-pointer shrink-0"
-                  title="Add to timeline"
+                  onClick={() => setScreen('image')}
+                  className="text-primary font-semibold hover:underline cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[16px]">add</span>
+                  Generate a Shot →
                 </button>
               </div>
-            ))}
+            ) : (
+              filteredBin.map((asset) => (
+                <div
+                  key={asset.id}
+                  className="p-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/70 hover:border-primary flex items-center gap-2.5 group transition-colors"
+                >
+                  {asset.kind === 'take' ? (
+                    <div className="w-12 h-9 rounded-md bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-[18px]">graphic_eq</span>
+                    </div>
+                  ) : (
+                    <div className="w-12 h-9 rounded-md overflow-hidden border border-outline-variant shrink-0">
+                      <MediaImage src={asset.url} alt={asset.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <InlineRename
+                      value={asset.title}
+                      onSave={(next) => renameAsset(asset.id, next)}
+                      textClassName="text-[12px] font-semibold text-on-surface truncate"
+                      compact
+                    />
+                    <div className="font-mono text-[10px] text-outline truncate">
+                      {asset.kind.toUpperCase()} · {asset.duration || 'Still'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addClipToTimeline(asset)}
+                    className="w-7 h-7 rounded-md bg-surface-container-lowest border border-outline-variant hover:bg-primary hover:text-on-primary hover:border-primary flex items-center justify-center text-on-surface transition-colors cursor-pointer shrink-0"
+                    title="Add to timeline"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add</span>
+                  </button>
+                </div>
+              ))
+            )}
           </div>
         </section>
 

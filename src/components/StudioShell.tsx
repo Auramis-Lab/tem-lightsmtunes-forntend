@@ -47,6 +47,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
   const {
     screen,
     setScreen,
+    openProjectPickerFor,
     userProfile,
     activeJobsCount,
     globalSearch,
@@ -54,6 +55,18 @@ export const StudioShell: React.FC<StudioShellProps> = ({
   } = useStudio();
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const navigateToScreen = (id: ScreenId) => {
+    setMobileNavOpen(false);
+    if (
+      screen === 'hub' &&
+      (id === 'image' || id === 'video' || id === 'audio' || id === 'timeline')
+    ) {
+      openProjectPickerFor(id, 'pick');
+      return;
+    }
+    setScreen(id);
+  };
 
   const initials = userProfile.displayName
     .split(' ')
@@ -70,10 +83,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
       <button
         key={id}
         type="button"
-        onClick={() => {
-          setScreen(id);
-          setMobileNavOpen(false);
-        }}
+        onClick={() => navigateToScreen(id)}
         className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-label-lg font-medium transition-colors cursor-pointer ${
           active
             ? 'bg-primary-soft text-on-primary-soft font-semibold'
@@ -125,7 +135,8 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             Studio
           </div>
           <nav className="space-y-0.5">
-            {navItem('hub', 'home', 'Hub')}
+            {navItem('hub', 'dashboard', 'Dashboard')}
+            {navItem('project', 'folder_open', 'Project Space')}
             {navItem('image', 'auto_awesome', 'Create · Shots')}
             {navItem('video', 'movie', 'Create · Scenes')}
             {navItem('audio', 'graphic_eq', 'Create · Audio')}
@@ -159,10 +170,7 @@ export const StudioShell: React.FC<StudioShellProps> = ({
               <button
                 key={q.id}
                 type="button"
-                onClick={() => {
-                  setScreen(q.id);
-                  setMobileNavOpen(false);
-                }}
+                onClick={() => navigateToScreen(q.id)}
                 className="flex flex-col items-center justify-center gap-1 py-2.5 px-1 rounded-md bg-surface-container-lowest border border-outline-variant/70 hover:border-primary hover:bg-primary-soft/40 transition-colors cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px] text-primary">{q.icon}</span>

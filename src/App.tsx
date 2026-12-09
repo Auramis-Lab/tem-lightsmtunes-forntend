@@ -5,10 +5,12 @@
 
 import React from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ProjectPickerModal } from './components/ProjectPickerModal';
 import { StudioProvider, useStudio } from './context/StudioContext';
 import { LandingAuthScreen } from './screens/LandingAuthScreen';
 import { PendingApprovalScreen } from './screens/PendingApprovalScreen';
 import { HomeDashboardScreen } from './screens/HomeDashboardScreen';
+import { ProjectWorkspaceScreen } from './screens/ProjectWorkspaceScreen';
 import { AIImageStudioScreen } from './screens/AIImageStudioScreen';
 import { AIVideoStudioScreen } from './screens/AIVideoStudioScreen';
 import { AIAudioStudioScreen } from './screens/AIAudioStudioScreen';
@@ -31,6 +33,8 @@ const StudioRouter: React.FC = () => {
         return <PendingApprovalScreen />;
       case 'hub':
         return <HomeDashboardScreen />;
+      case 'project':
+        return <ProjectWorkspaceScreen />;
       case 'image':
         return <AIImageStudioScreen />;
       case 'video':
@@ -59,6 +63,7 @@ const StudioRouter: React.FC = () => {
   return (
     <>
       {renderScreen()}
+      <ProjectPickerModal />
       {toast && (
         <div
           role="status"

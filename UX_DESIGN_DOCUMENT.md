@@ -25,9 +25,9 @@ Rather than opaque token credits, AI generation costs are expressed in real **co
 - **Free Exports**: Final video rendering, caption burn-in, and separate WAV stem exports are **Always Free** (never deduct AI compute).
 
 ### 1.4 Progressive Workspace Focus
-- **Persistent Shell** (`StudioShell`): Used across Hub, AI Studios, Jobs Queue, Compute Usage, Creator Profile, Settings, and Admin Console for instant cross-navigation.
-- **Contextual Full-Bleed Modes**: **Timeline Editor** and **Export & Render Settings** drop the left rail to maximize horizontal track space and mastering focus, replacing it with a contextual top bar (`← Hub` or `← Back to Timeline`).
-- **Pre-Auth & Gate Flows**: **Landing / Sign In / Sign Up** and **Pending Approval / Invite Gate** use minimal distraction-free headers.
+- **Persistent Shell** (`StudioShell`): Used across Dashboard, AI Studios, Jobs Queue, Compute Usage, Creator Profile, Settings, and Admin Console for instant cross-navigation.
+- **Contextual Full-Bleed Modes**: **Timeline Editor** and **Export & Render Settings** drop the left rail to maximize horizontal track space and mastering focus, replacing it with a contextual top bar (`← Dashboard` or `← Back to Timeline`).
+- **Pre-Auth & Gate Flows**: **Home (Landing / Sign In / Sign Up)** and **Pending Approval / Invite Gate** use minimal distraction-free headers.
 
 ---
 
@@ -66,8 +66,8 @@ Users can switch between three complete studio themes in **Settings → Studio A
 - **Shadows**: Hairline `1px` `outline-variant` borders carry primary structural separation; `shadow-subtle` for buttons/widgets, `shadow-card` for workspace containers, `shadow-modal` for overlays and toast notifications.
 - **Persistent Navigation Shell (`StudioShell`)**:
   - **Left Rail (`240px` desktop, slide-over drawer `< 1024px`)**:
-    1. Brand mark (`Lights & Tunes` → navigates to Hub).
-    2. **Studio** group: `Hub`, `Create · Shots`, `Create · Scenes`, `Create · Audio`, `Timeline Editor`.
+    1. Brand mark (`Lights & Tunes` → navigates to Dashboard).
+    2. **Studio** group: `Dashboard`, `Project Space`, `Create · Shots`, `Create · Scenes`, `Create · Audio`, `Timeline Editor`.
     3. **Workspace** group: `Jobs Queue` (with live active-job counter badge), `Compute Usage`, `Export & Render`, `Settings`, `Admin Console`.
     4. **Quick Generate** 3-column shortcut grid: `Shot`, `Scene`, `Take`.
     5. **Footer**: Clickable **Compute Left** progress card (`HH:MM:SS` + % bar → Compute Usage) and clickable **User Profile footer card** (Avatar/Initials, Display Name, `@handle`, right chevron → Creator Profile).
@@ -79,12 +79,12 @@ Users can switch between three complete studio themes in **Settings → Studio A
 
 ## 3. Screen-by-Screen Architecture & Complete Control Inventory
 
-### Screen 1: Landing & Sign In / Sign Up (`LandingAuthScreen`)
-**Purpose:** Introduce the Lights & Tunes pipeline, preview real creative outputs, and authenticate via Google OAuth or enter Studio Preview / Invite Gate.
+### Screen 1: Home — Landing & Sign In / Sign Up (`LandingAuthScreen`)
+**Purpose:** Public front door that introduces the Lights & Tunes pipeline, previews real creative outputs, and authenticates via Google OAuth or enters the Studio Dashboard / Invite Gate.
 - **Top Header**:
   - `Brand Mark`: Visual identity anchor.
   - `Capabilities` link: Smooth-scrolls to the 4-card Capabilities grid.
-  - `Live Studio Hub` button: Enters approved Studio Preview at the Hub.
+  - `Studio Dashboard` button: Enters approved Studio Preview at the Dashboard.
   - `Invite Gate` button: Navigates directly to the Pending Approval / Invite Gate screen.
   - `Preview Studio` button: Enters approved Studio Preview.
   - `Sign in` primary button: Triggers Firebase Google Sign-In popup.
@@ -97,7 +97,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
   - `Creator Name` input (`Sign Up` tab only): Optional display name.
   - `Work Email` input: Required email field.
   - `Password` input + `Forgot?` button (`Sign In` tab only; triggers reset toast).
-  - `Invite Code` input (`Sign Up` tab only): Optional invite code; if valid (`STUDIO-7F3K`, `REEL-2026-VIP`), redeems and unlocks Hub; if blank, routes to Pending Approval gate.
+  - `Invite Code` input (`Sign Up` tab only): Optional invite code; if valid (`STUDIO-7F3K`, `REEL-2026-VIP`), redeems and unlocks Dashboard; if blank, routes to Pending Approval gate.
   - Primary submit button (`Enter Studio Workspace` / `Create Studio Account`).
   - `Open Invite Gate →` link: Opens the Pending Approval screen.
 - **Capabilities Section (4-Column Grid)**:
@@ -113,32 +113,42 @@ Users can switch between three complete studio themes in **Settings → Studio A
 - **Centered Gate Card**:
   - **Account Status Box**: Displays current status (`Pending Review`) and starter compute note.
   - `Redeem Studio Invite Code` input: Uppercase monospace code input.
-  - `Redeem Code` submit button: Validates code, decrements remaining uses, credits compute hours to the ledger, and opens the Hub.
+  - `Redeem Code` submit button: Validates code, decrements remaining uses, credits compute hours to the ledger, and opens the Dashboard.
   - **Active Studio Code Hint Chips** (`STUDIO-7F3K`, `REEL-2026-VIP`): One-click fill buttons to populate the invite input.
   - Inline error/success banner.
   - `← Back to Sign In` link & `Preview Approved Studio →` shortcut button.
 
 ---
 
-### Screen 3: Home Dashboard & Project Hub (`HomeDashboardScreen`)
-**Purpose:** Central command center for switching productions, inspecting the active project's Shots/Scenes/Takes, and creating new projects.
+### Screen 3: Creator Space Dashboard (`HomeDashboardScreen`)
+**Purpose:** Creation-first studio command center for launching any AI tool in one click, monitoring live renders, browsing recent creations across all projects, and opening dedicated project workspaces.
 - **Top Header Controls**:
-  - Global Search input: Filters both active project assets and the Recent Projects grid in real time.
-  - `Open Timeline` button: Opens Timeline Editor for the active project.
+  - Global Search input: Filters both Recent Creations and the All Projects grid in real time.
+  - `Timeline` button: Opens Timeline Editor.
   - `New Project` primary button: Opens the Quick Create Project modal.
-- **Active Project Focus Banner**:
-  - Project metadata summary (thumbnail, Active badge, aspect ratio, fps, duration, counts for Shots/Scenes/Takes).
-  - Quick launch buttons: `Create Shot` (→ Image Studio), `Animate Scene` (→ Video Studio), `Score Audio` (→ Audio Studio), `Open Cut` (→ Timeline Editor).
-  - **Asset Filter Tabs**: `All Assets`, `Shots`, `Scenes`, `Takes`.
-  - **Sub-Project Media Cards (up to 6 visible)**:
-    - Visual thumbnail (or multi-bar audio waveform graphic for Takes) with kind & duration overlays.
-    - `Open in Studio` button: Jumps to Image, Video, or Audio Studio (anchoring shots when opened).
-    - `+ Timeline` button: Appends the asset directly onto the appropriate Timeline track (`V1`, `A1`, or `A2`).
-- **Recent Projects Section**:
-  - **Category Filter Chips**: `All Projects`, `Commercials`, `Music Videos`, `Social Reels`, `Product Shots`.
-  - **4-Column Project Grid**: Clicking a card sets it as the Active Project (highlighted with teal ring & checkmark); `Open Timeline →` button jumps directly into its sequence.
-- **New Studio Project Modal**:
-  - `Project Title` text input, `Aspect Ratio` select (`16:9`, `9:16`, `1:1`, `4:3`), `Frame Rate` select (`24fps`, `30fps`, `60fps`), `Category` select, `Cancel`, and `Create Project` buttons.
+- **1. Creator Greeting & Creation Launchpad**:
+  - Personalized greeting (`Welcome back, [First Name]`) with clickable summary pills: `N Projects` (scrolls to All Projects), `N Shots · N Scenes · N Takes` (scrolls to Recent Creations), and `compute left` (opens Compute Usage).
+  - **4-Column Launchpad Cards**: `Generate Shot` (→ Image Studio), `Animate Scene` (→ Video Studio), `Voice, SFX & Music` (→ Audio Studio), and `Multi-Track Cut` (→ Timeline Editor). Clicking any card from the Dashboard opens the **Choose Project** popup modal so the creator explicitly selects an existing project or switches to **Start New Project** to create a brand-new production right away.
+- **2. Studio Pulse (7 / 5 Split)**:
+  - **Left (7 cols) — Jump Back In**: Top 3 recently edited projects as quick-resume rows with `Open Space` (→ Project Space) and `Timeline` buttons.
+  - **Right (5 cols) — Live Activity**: Real-time render/generation feed with live progress bars, GPU tier badges, inline `Open` / `Retry` buttons, and `All jobs →` link.
+- **3. Recent Creations Across All Projects**:
+  - Cross-project asset strip with `All / Shots / Scenes / Takes` tabs, inline rename pencil on every Shot/Scene/Take, project attribution label, `Open`, and `+ Timeline` actions.
+- **4. All Projects Grid**:
+  - Category filter chips (`All Projects`, `Commercials`, `Music Videos`, `Social Reels`, `Product Shots`). Clicking any project opens its dedicated **Project Space**.
+- **Choose Project / New Project Popup (`ProjectPickerModal`)**:
+  - Two-tab modal (**Existing Projects** and **Start New Project**) triggered from Dashboard creation shortcuts or the `+ New` button in any AI Studio header. Brand-new projects open with a clean empty stage ready for the first Shot, Scene, or Audio Take.
+
+---
+
+### Screen 3B: Project Space (`ProjectWorkspaceScreen`)
+**Purpose:** Dedicated single-project workspace for inspecting, uploading, renaming, and managing one production's Shots, Scenes, and Takes without crowding the main Dashboard.
+- **Header & Breadcrumb Controls**:
+  - Project Switcher dropdown, `Open Timeline` primary CTA, `← Dashboard / [Project Name]` breadcrumb, and `Export Cut` button.
+- **Single-Project Focus Banner**:
+  - Project thumbnail, category badge, specs (`aspectRatio · fps · duration`), asset counts, and quick action buttons (`Create Shot`, `Animate Scene`, `Score Audio`, `Upload`) that jump straight into each AI Studio scoped to that project.
+- **Project Asset Library**:
+  - Filter tabs with counts (`All Assets`, `Shots`, `Scenes`, `Takes`), clean empty state for brand-new projects, and responsive 3-column asset cards with inline renaming (`InlineRename`), `Open in Studio`, and `+ Timeline` actions. Every AI Studio also provides an optional **Shot Name / Scene Name / Take Name** input upfront plus inline rename on every generated item.
 
 ---
 
@@ -214,7 +224,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
 ### Screen 7: Multi-Track Timeline Editor (`TimelineEditorScreen`)
 **Purpose:** CapCut-style non-linear editor for sequencing visual cuts, voice/SFX, music beds, color grades, and AI-timed captions.
 - **Contextual Top Bar**:
-  - `← Hub` back button, active project name & sequence specs.
+  - `← Dashboard` back button, active project name & sequence specs.
   - `Undo`, `Redo`, and `Split` (splits selected clip at playhead) buttons.
   - `1080p · fps` badge and `Export Cut` primary CTA (→ Export Settings).
 - **Upper 3-Pane Workspace**:
@@ -288,7 +298,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
 - **Lower 12-Column Split (5 / 7)**:
   - **Left (5 cols) — Profile Details Form**: `Display Name`, 2-column `Studio Handle` & `Location`, `Primary Discipline`, `Portfolio Website`, `Director Bio`, and `Save Profile` button (persists to Firestore).
   - **Right (7 cols)**:
-    - `Recent Productions` card (`View Hub →` link + clickable project rows opening directly in Timeline Editor).
+    - `Recent Productions` card (`View Dashboard →` link + clickable project rows opening directly in Timeline Editor).
     - `Featured Reels & Shots` 2×2 gallery (clicking any card opens it in Image or Video Studio).
 
 ---
@@ -327,7 +337,7 @@ Users can switch between three complete studio themes in **Settings → Studio A
 1. **Launch on the Landing Screen**: Click **Continue with Google** to sign in with your Google account and enable automatic Cloud Firestore syncing, or click **Enter Studio Workspace** / **Preview Studio** to explore immediately with seeded studio media.
 2. **Invite Gate Flow (Optional)**: Switch to the **Sign Up** tab and submit without an invite code (or click **Open Invite Gate →**) to visit the **Pending Approval** screen. Click one of the active hint chips (`STUDIO-7F3K` or `REEL-2026-VIP`) and click **Redeem Code** to unlock your studio seat and receive bonus compute hours in your ledger.
 
-### 4.2 Managing Projects in the Hub
+### 4.2 Managing Projects on the Dashboard
 1. **Inspect Active Project**: The **Active Project Focus Banner** displays *Autumn Sneaker Launch* by default. Use the **All Assets / Shots / Scenes / Takes** tabs to browse its media.
 2. **Switch or Create Projects**: Filter the **Recent Projects** grid by category (`Commercials`, `Social Reels`, etc.) or use the top search bar. Click any project card to make it active, or click **New Project** in the top bar, choose a name, aspect ratio, frame rate, and category, and click **Create Project**.
 

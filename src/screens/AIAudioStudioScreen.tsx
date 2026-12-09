@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StudioShell } from '../components/StudioShell';
+import { DestinationPicker } from '../components/DestinationPicker';
+import { InlineRename } from '../components/InlineRename';
 import { useStudio } from '../context/StudioContext';
 import { AudioSubKind } from '../types';
 import { playStudioAudioPreview, SynthPlaybackHandle } from '../utils/audioSynth';
@@ -60,19 +62,21 @@ export const AIAudioStudioScreen: React.FC = () => {
     setScreen,
     startGenerationJob,
     addAssetToProject,
+    renameAsset,
     addClipToTimeline,
     showToast,
   } = useStudio();
 
   const takes = useMemo(() => activeProjectAssets.filter((a) => a.kind === 'take'), [activeProjectAssets]);
-  const [selectedTakeId, setSelectedTakeId] = useState<string>(takes[0]?.id || 'asset_take_vo');
+  const [selectedTakeId, setSelectedTakeId] = useState<string>(takes[0]?.id || '');
+  const [takeName, setTakeName] = useState('');
   const [subMode, setSubMode] = useState<AudioSubKind>('voice');
   const [voiceProfiles, setVoiceProfiles] = useState<string[]>([
     'Maya Narrator (Studio Clone)',
     'Studio Announcer (Warm Baritone)',
   ]);
   const [selectedVoice, setSelectedVoice] = useState('Maya Narrator (Studio Clone)');
-  const [prompt, setPrompt] = useState(SUB_MODE_CONFIG.voice.defaultPrompt);
+  const [prompt, setPrompt] = useState(takes[0]?.prompt || '');
   const [selectedTone, setSelectedTone] = useState(SUB_MODE_CONFIG.voice.tones[0]);
   const [generating, setGenerating] = useState(false);
 
@@ -86,6 +90,15 @@ export const AIAudioStudioScreen: React.FC = () => {
   const playbackRef = useRef<SynthPlaybackHandle | null>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    playbackRef.current?.stop();
+    setPlaying(false);
+    setProgress(0);
+    setSelectedTakeId(takes[0]?.id || '');
+    setPrompt(takes[0]?.prompt || '');
+    setTakeName('');
+  }, [activeProject.id]);
+
   const selectedTake = takes.find((t) => t.id === selectedTakeId) || takes[0];
   const cfg = SUB_MODE_CONFIG[subMode];
 
@@ -97,7 +110,9 @@ export const AIAudioStudioScreen: React.FC = () => {
 
   const switchSubMode = (next: AudioSubKind) => {
     setSubMode(next);
-    setPrompt(SUB_MODE_CONFIG[next].defaultPrompt);
+    if (!prompt.trim() || Object.values(SUB_MODE_CONFIG).some((c) => c.defaultPrompt === prompt)) {
+      setPrompt('');
+    }
     setSelectedTone(SUB_MODE_CONFIG[next].tones[0]);
   };
 
@@ -147,14 +162,16 @@ export const AIAudioStudioScreen: React.FC = () => {
     }
 
     const nextNum = String(takes.length + 1).padStart(2, '0');
-    const titleLabel =
+    const autoTitle =
       subMode === 'voice'
         ? `Take ${nextNum} · ${selectedVoice.split(' ')[0]} VO`
         : subMode === 'sfx'
         ? `Take ${nextNum} · ${selectedTone}`
         : `Take ${nextNum} · ${selectedTone} Bed`;
+    const titleLabel = takeName.trim() || autoTitle;
 
     const { asset } = await startGenerationJob({
+      projectId: activeProject.id,
       title: titleLabel,
       model: cfg.model,
       specs: cfg.specs,
@@ -163,13 +180,14 @@ export const AIAudioStudioScreen: React.FC = () => {
       estimatedActiveSec: subMode === 'voice' ? 8 : 16,
       kind: 'take',
       subKind: subMode,
-      prompt,
+      prompt: prompt.trim() || `${titleLabel} for ${activeProject.name}`,
       audioDataUrl,
       duration: subMode === 'music' ? '00:14.0' : '00:06.5',
     });
 
     if (asset) {
       setSelectedTakeId(asset.id);
+      setTakeName('');
     }
     setGenerating(false);
   };
@@ -182,7 +200,7 @@ export const AIAudioStudioScreen: React.FC = () => {
       projectId: activeProject.id,
       kind: 'take',
       subKind: subMode,
-      title: file.name.replace(/\.[^.]+$/, ''),
+      title: takeName.trim() || file.name.replace(/\.[^.]+$/, ''),
       model: 'Uploaded Audio',
       prompt: 'Creator uploaded WAV/MP3 stem',
       url: '',
@@ -192,7 +210,8 @@ export const AIAudioStudioScreen: React.FC = () => {
       badge: 'Uploaded',
     }).then((asset) => {
       setSelectedTakeId(asset.id);
-      showToast(`Imported audio stem "${asset.title}"`);
+      setTakeName('');
+      showToast(`Imported "${asset.title}" to ${activeProject.name}`);
     });
   };
 
@@ -267,6 +286,20 @@ export const AIAudioStudioScreen: React.FC = () => {
             ))}
           </div>
 
+          {/* Take Name Input */}
+          <div className="space-y-1.5">
+            <label className="block text-label-sm font-semibold uppercase tracking-wider text-outline">
+              Take Name <span className="font-normal normal-case">(optional)</span>
+            </label>
+            <input
+              type="text"
+              value={takeName}
+              onChange={(e) => setTakeName(e.target.value)}
+              placeholder={`e.g. Take ${String(takes.length + 1).padStart(2, '0')} · Opening Narration`}
+              className="w-full h-9 px-3 rounded-md bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:bg-surface-container-lowest"
+            />
+          </div>
+
           {/* Voice Profile Selector (Voice mode only) */}
           {subMode === 'voice' && (
             <div className="space-y-1.5">
@@ -336,6 +369,11 @@ export const AIAudioStudioScreen: React.FC = () => {
               rows={4}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
+              placeholder={
+                subMode === 'voice'
+                  ? `Type narration script for ${activeProject.name}...`
+                  : `Describe the sound effect or music bed for ${activeProject.name}...`
+              }
               className="w-full p-3 rounded-lg bg-surface-container-low border border-outline-variant text-body-md text-on-surface focus:outline-none focus:border-primary focus:bg-surface-container-lowest resize-none"
             />
           </div>
@@ -399,17 +437,35 @@ export const AIAudioStudioScreen: React.FC = () => {
         <section className="lg:col-span-7 xl:col-span-8 space-y-4">
           <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-card overflow-hidden">
             <div className="px-5 py-3.5 border-b border-outline-variant/60 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="text-title-lg font-bold text-on-surface">
-                  {selectedTake?.title || 'Audio Waveform Monitor'}
-                </div>
-                <div className="font-mono text-mono-sm text-outline">
-                  {selectedTake?.model} · {selectedTake?.specs}
-                </div>
+              <div className="min-w-0 flex-1">
+                {selectedTake ? (
+                  <>
+                    <InlineRename
+                      value={selectedTake.title}
+                      onSave={(next) => renameAsset(selectedTake.id, next)}
+                      textClassName="text-title-lg font-bold text-on-surface truncate"
+                    />
+                    <div className="font-mono text-mono-sm text-outline truncate">
+                      {selectedTake.model} · {selectedTake.specs}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-title-lg font-bold text-on-surface truncate">
+                      New Audio Stage · {activeProject.name}
+                    </div>
+                    <div className="font-mono text-mono-sm text-outline truncate">
+                      48 kHz · 24-bit · Ready for your first audio take
+                    </div>
+                  </>
+                )}
               </div>
-              <span className="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-semibold uppercase">
-                {selectedTake?.subKind || 'voice'}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <DestinationPicker />
+                <span className="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-semibold uppercase">
+                  {selectedTake?.subKind || subMode}
+                </span>
+              </div>
             </div>
 
             {/* Interactive Waveform Canvas */}
@@ -535,57 +591,67 @@ export const AIAudioStudioScreen: React.FC = () => {
 
           {/* Project Takes Strip */}
           <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/80 shadow-subtle p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-title-lg font-bold text-on-surface">
-                Project Audio Takes ({takes.length})
+                {activeProject.name} Audio Takes ({takes.length})
               </h2>
-              <span className="text-body-md text-on-surface-variant">{activeProject.name}</span>
+              <span className="text-body-md text-on-surface-variant">
+                Click to audition · Click pencil to rename
+              </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {takes.map((take) => {
-                const active = take.id === selectedTake?.id;
-                return (
-                  <button
-                    key={take.id}
-                    type="button"
-                    onClick={() => {
-                      playbackRef.current?.stop();
-                      setPlaying(false);
-                      setProgress(0);
-                      setSelectedTakeId(take.id);
-                    }}
-                    className={`text-left p-3.5 rounded-lg border transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                      active
-                        ? 'border-primary bg-primary-soft/35 ring-1 ring-primary/30'
-                        : 'border-outline-variant/80 bg-surface-container-low/40 hover:border-primary'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary shrink-0">
-                        <span className="material-symbols-outlined text-[19px]">
-                          {take.subKind === 'music'
-                            ? 'music_note'
-                            : take.subKind === 'sfx'
-                            ? 'waves'
-                            : 'mic'}
-                        </span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-label-lg font-semibold text-on-surface truncate">
-                          {take.title}
+            {takes.length === 0 ? (
+              <div className="p-6 rounded-lg border border-dashed border-outline-variant bg-surface-container-low/50 text-center text-body-md text-on-surface-variant">
+                No audio takes in <strong>{activeProject.name}</strong> yet. Synthesize a voiceover, foley SFX, or music bed on the left.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {takes.map((take) => {
+                  const active = take.id === selectedTake?.id;
+                  return (
+                    <div
+                      key={take.id}
+                      onClick={() => {
+                        playbackRef.current?.stop();
+                        setPlaying(false);
+                        setProgress(0);
+                        setSelectedTakeId(take.id);
+                      }}
+                      className={`text-left p-3.5 rounded-lg border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                        active
+                          ? 'border-primary bg-primary-soft/35 ring-1 ring-primary/30'
+                          : 'border-outline-variant/80 bg-surface-container-low/40 hover:border-primary'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-9 h-9 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary shrink-0">
+                          <span className="material-symbols-outlined text-[19px]">
+                            {take.subKind === 'music'
+                              ? 'music_note'
+                              : take.subKind === 'sfx'
+                              ? 'waves'
+                              : 'mic'}
+                          </span>
                         </div>
-                        <div className="font-mono text-mono-sm text-outline truncate">
-                          {take.model} · {take.duration || '00:06.0'}
+                        <div className="min-w-0 flex-1">
+                          <InlineRename
+                            value={take.title}
+                            onSave={(next) => renameAsset(take.id, next)}
+                            textClassName="text-label-lg font-semibold text-on-surface truncate"
+                            compact
+                          />
+                          <div className="font-mono text-mono-sm text-outline truncate">
+                            {take.model} · {take.duration || '00:06.0'}
+                          </div>
                         </div>
                       </div>
+                      <span className="px-2 py-0.5 rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-[10px] uppercase text-on-surface-variant shrink-0">
+                        {take.subKind || 'voice'}
+                      </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-sm bg-surface-container-lowest border border-outline-variant font-mono text-[10px] uppercase text-on-surface-variant shrink-0">
-                      {take.subKind || 'voice'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       </div>
